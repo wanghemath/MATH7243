@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: model comparison and project risk dashboard</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch28-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-model-comparison-and-project-risk-dashboard" id="interactive-example-3-model-comparison-and-project-risk-dashboard"> Interactive example 3: model comparison and project risk dashboard</h2>
+<p>This module shows a simplified project dashboard. Move the complexity slider and observe training error, validation error, and generalization gap. The goal is not to pick the most complicated model, but to choose a model whose validation performance is strong and stable.</p>
+<div id="ch28-project-dashboard-demo" class="ml-interactive" style="width:100%;max-width:950px;min-height:650px;">
+<label for="ch28-project-complexity"><strong>Model complexity:</strong></label> <input id="ch28-project-complexity" type="range" min="1" max="20" step="1" value="8" style="width:60%;"> <span id="ch28-project-complexity-value">8</span>
+<div id="ch28-project-dashboard-summary" style="margin-top:0.75rem;font-weight:600;">
+
+</div>
+<div id="ch28-project-dashboard-plot" style="width:100%;height:560px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch28-project-dashboard-demo');
+  const div = document.getElementById('ch28-project-dashboard-plot');
+  const slider = document.getElementById('ch28-project-complexity');
+  const value = document.getElementById('ch28-project-complexity-value');
+  const summary = document.getElementById('ch28-project-dashboard-summary');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  function trainErr(c){
+    return 0.42*Math.exp(-0.16*c) + 0.035;
+  }
+  function valErr(c){
+    return 0.23*Math.exp(-0.14*c) + 0.018 + 0.0048*Math.pow(c-8,2);
+  }
+  function draw(){
+    const cSelected = Number(slider.value);
+    value.textContent = cSelected.toString();
+    const c = [];
+    const tr = [];
+    const va = [];
+    const gap = [];
+    for (let i=1; i<=20; i++) {
+      c.push(i);
+      tr.push(trainErr(i));
+      va.push(valErr(i));
+      gap.push(Math.max(0, valErr(i)-trainErr(i)));
+    }
+    let bestIndex = 0;
+    for (let i=1; i<va.length; i++) if (va[i] < va[bestIndex]) bestIndex = i;
+    const selectedTrain = trainErr(cSelected);
+    const selectedVal = valErr(cSelected);
+    const selectedGap = selectedVal - selectedTrain;
+    let warning = 'balanced';
+    if (selectedGap > 0.10) warning = 'likely overfitting';
+    if (selectedVal > 0.22 && cSelected < 5) warning = 'likely underfitting';
+    summary.textContent = 'Selected complexity ' + cSelected + ': training error ≈ ' + selectedTrain.toFixed(3) +
+      ', validation error ≈ ' + selectedVal.toFixed(3) + ', gap ≈ ' + selectedGap.toFixed(3) + ' (' + warning + ').';
+
+    const traces = [
+      {x:c, y:tr, type:'scatter', mode:'lines+markers', name:'training error', xaxis:'x', yaxis:'y'},
+      {x:c, y:va, type:'scatter', mode:'lines+markers', name:'validation error', xaxis:'x', yaxis:'y'},
+      {x:[cSelected], y:[selectedVal], type:'scatter', mode:'markers+text', text:['selected'], textposition:'top right', marker:{size:12}, name:'selected model', xaxis:'x', yaxis:'y'},
+      {x:[c[bestIndex]], y:[va[bestIndex]], type:'scatter', mode:'markers+text', text:['best validation'], textposition:'bottom right', marker:{size:12}, name:'best validation', xaxis:'x', yaxis:'y'},
+      {x:c, y:gap, type:'bar', name:'generalization gap', xaxis:'x2', yaxis:'y2'}
+    ];
+    Plotly.react(div, traces, {
+      title:'Final project model-selection dashboard',
+      grid:{rows:2, columns:1, pattern:'independent'},
+      xaxis:{title:'model complexity'},
+      yaxis:{title:'error'},
+      xaxis2:{title:'model complexity'},
+      yaxis2:{title:'validation - training'},
+      margin:{t:65, r:30, b:60, l:65},
+      showlegend:true
+    }, {responsive:true});
+  }
+
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

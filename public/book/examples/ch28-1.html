@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: sample size and finite-class PAC bounds</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch28-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-sample-size-and-finite-class-pac-bounds" id="interactive-example-1-sample-size-and-finite-class-pac-bounds"> Interactive example 1: sample size and finite-class PAC bounds</h2>
+<p>The following module visualizes the finite-class sample-size requirement. For the bound</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msqrt><mfrac><mrow><mi>log</mi><mo>⁡</mo><mi mathvariant="normal">∣</mi><mi mathvariant="script">H</mi><mi mathvariant="normal">∣</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>δ</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></msqrt><mo>≤</mo><mi>ε</mi><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">
+\sqrt{\frac{\log |\mathcal H|+\log(1/\delta)}{2n}}\le \varepsilon,
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.44em;vertical-align:-0.7356em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7044em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord mathcal" style="margin-right:0.0097em;">H</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6644em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ε</span><span class="mpunct">,</span></span></span></span></span></span></p>
+<p>one sufficient sample size is</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>n</mi><mo>≥</mo><mfrac><mrow><mi>log</mi><mo>⁡</mo><mi mathvariant="normal">∣</mi><mi mathvariant="script">H</mi><mi mathvariant="normal">∣</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>δ</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><msup><mi>ε</mi><mn>2</mn></msup></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+n\ge \frac{\log |\mathcal H|+\log(1/\delta)}{2\varepsilon^2}.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.113em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord"><span class="mord mathnormal">ε</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord mathcal" style="margin-right:0.0097em;">H</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></span></p>
+<p>Plotly.js is assumed to be loaded once globally by the book header; this chapter does not load Plotly again.</p>
+<div id="ch28-pac-bound-demo" class="ml-interactive" style="width:100%;max-width:950px;min-height:620px;">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+<div>
+  <label for="ch28-pac-logh"><strong>Model class size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi mathvariant="normal">∣</mi><mi mathvariant="script">H</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">\log_{10}|\mathcal H|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord mathcal" style="margin-right:0.0097em;">H</span><span class="mord">∣</span></span></span></span></span>:</strong></label><br>
+  <input id="ch28-pac-logh" type="range" min="1" max="12" step="1" value="5" style="width:90%;">
+  <span id="ch28-pac-logh-value">5</span>
+</div>
+<div>
+  <label for="ch28-pac-delta"><strong>Confidence failure <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span></span>:</strong></label><br>
+  <input id="ch28-pac-delta" type="range" min="0.001" max="0.2" step="0.001" value="0.05" style="width:90%;">
+  <span id="ch28-pac-delta-value">0.050</span>
+</div>
+</div>
+<div id="ch28-pac-bound-summary" style="margin-top:0.75rem;font-weight:600;">
+
+</div>
+<div id="ch28-pac-bound-plot" style="width:100%;height:520px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch28-pac-bound-demo');
+  const div = document.getElementById('ch28-pac-bound-plot');
+  const logHSlider = document.getElementById('ch28-pac-logh');
+  const deltaSlider = document.getElementById('ch28-pac-delta');
+  const logHValue = document.getElementById('ch28-pac-logh-value');
+  const deltaValue = document.getElementById('ch28-pac-delta-value');
+  const summary = document.getElementById('ch28-pac-bound-summary');
+  if (!container || !div || !logHSlider || !deltaSlider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  function draw(){
+    const log10H = Number(logHSlider.value);
+    const delta = Number(deltaSlider.value);
+    const logH = log10H * Math.log(10);
+    logHValue.textContent = log10H.toString();
+    deltaValue.textContent = delta.toFixed(3);
+
+    const epsGrid = [];
+    const nGrid = [];
+    for (let i=0; i<80; i++) {
+      const eps = 0.02 + i*(0.30-0.02)/79;
+      const n = (logH + Math.log(1/delta))/(2*eps*eps);
+      epsGrid.push(eps);
+      nGrid.push(n);
+    }
+    const epsExample = 0.10;
+    const nExample = Math.ceil((logH + Math.log(1/delta))/(2*epsExample*epsExample));
+    summary.textContent = 'For epsilon = 0.10, one sufficient sample size is n ≥ ' + nExample.toLocaleString() + '.';
+
+    const trace = {
+      x: epsGrid,
+      y: nGrid,
+      type: 'scatter',
+      mode: 'lines',
+      name: 'required n',
+      hovertemplate: 'epsilon=%{x:.3f}<br>n=%{y:.0f}<extra></extra>'
+    };
+    const marker = {
+      x: [epsExample],
+      y: [nExample],
+      type: 'scatter',
+      mode: 'markers+text',
+      text: ['epsilon=0.10'],
+      textposition: 'top right',
+      marker: {size: 11},
+      name: 'example'
+    };
+    Plotly.react(div, [trace, marker], {
+      title: 'Finite hypothesis-class PAC sample-size bound',
+      xaxis: {title: 'accuracy parameter epsilon', range: [0.02, 0.30]},
+      yaxis: {title: 'sufficient sample size n', type: 'log'},
+      margin: {t: 60, r: 30, b: 60, l: 75},
+      showlegend: true
+    }, {responsive: true});
+  }
+
+  logHSlider.addEventListener('input', draw);
+  deltaSlider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: ROC and precision-recall curves</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch11-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-roc-and-precision-recall-curves" id="interactive-example-2-roc-and-precision-recall-curves"> Interactive example 2: ROC and precision-recall curves</h2>
+<p>The next interactive uses the same score model and shows how a moving threshold traces both the ROC curve and the precision-recall curve.</p>
+<div class="ml-interactive">
+<div id="roc-pr-plot" style="width:100%;height:560px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr;gap:0.5rem;align-items:center;">
+<p><label>Threshold t: <span id="roc-pr-threshold-value">0.50</span> <input id="roc-pr-threshold-slider" type="range" min="0.01" max="0.99" step="0.01" value="0.50"> </label></p>
+</div>
+<div id="roc-pr-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  const posScores = [0.97,0.94,0.91,0.89,0.86,0.82,0.79,0.77,0.72,0.69,0.65,0.62,0.57,0.51,0.46,0.42,0.37,0.31];
+  const negScores = [0.83,0.76,0.70,0.64,0.59,0.55,0.49,0.45,0.41,0.36,0.32,0.28,0.24,0.20,0.16,0.13,0.10,0.06,0.04,0.02];
+  function counts(t){
+    let TP=0,FN=0,FP=0,TN=0;
+    posScores.forEach(s => { if(s>=t) TP++; else FN++; });
+    negScores.forEach(s => { if(s>=t) FP++; else TN++; });
+    return {TP,FN,FP,TN};
+  }
+  function metrics(t){
+    const c = counts(t);
+    const tpr = c.TP/(c.TP+c.FN || 1);
+    const fpr = c.FP/(c.FP+c.TN || 1);
+    const precision = c.TP/(c.TP+c.FP || 1);
+    const recall = tpr;
+    const f1 = (precision+recall)>0 ? 2*precision*recall/(precision+recall) : 0;
+    return {tpr,fpr,precision,recall,f1,c};
+  }
+  function curve(){
+    const ts=[];
+    for(let i=0;i<=100;i++) ts.push(i/100);
+    const rocX=[], rocY=[], prX=[], prY=[];
+    ts.slice().reverse().forEach(t => {
+      const m = metrics(t);
+      rocX.push(m.fpr); rocY.push(m.tpr);
+      prX.push(m.recall); prY.push(m.precision);
+    });
+    return {rocX, rocY, prX, prY};
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const t = Number(document.getElementById('roc-pr-threshold-slider').value);
+    document.getElementById('roc-pr-threshold-value').textContent = t.toFixed(2);
+    const m = metrics(t);
+    const c = curve();
+    document.getElementById('roc-pr-summary').textContent = `TPR/Recall=${m.tpr.toFixed(3)}, FPR=${m.fpr.toFixed(3)}, Precision=${m.precision.toFixed(3)}, F1=${m.f1.toFixed(3)}`;
+    const data = [
+      {x:c.rocX, y:c.rocY, type:'scatter', mode:'lines', name:'ROC curve', xaxis:'x', yaxis:'y'},
+      {x:[0,1], y:[0,1], type:'scatter', mode:'lines', name:'random ranking', line:{dash:'dot'}, xaxis:'x', yaxis:'y'},
+      {x:[m.fpr], y:[m.tpr], type:'scatter', mode:'markers', marker:{size:12}, name:'current threshold on ROC', xaxis:'x', yaxis:'y'},
+      {x:c.prX, y:c.prY, type:'scatter', mode:'lines', name:'Precision-recall curve', xaxis:'x2', yaxis:'y2'},
+      {x:[m.recall], y:[m.precision], type:'scatter', mode:'markers', marker:{size:12}, name:'current threshold on PR', xaxis:'x2', yaxis:'y2'}
+    ];
+    const layout = {
+      title:'Threshold traces ROC and precision-recall curves',
+      grid:{rows:1, columns:2, pattern:'independent'},
+      xaxis:{title:'False positive rate', range:[0,1]},
+      yaxis:{title:'True positive rate', range:[0,1]},
+      xaxis2:{title:'Recall', range:[0,1]},
+      yaxis2:{title:'Precision', range:[0,1]},
+      margin:{t:60}
+    };
+    Plotly.react('roc-pr-plot', data, layout, {responsive:true});
+  }
+  document.getElementById('roc-pr-threshold-slider').addEventListener('input', update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

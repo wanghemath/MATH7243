@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: building a similarity graph</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch27-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-building-a-similarity-graph" id="interactive-example-1-building-a-similarity-graph"> Interactive example 1: building a similarity graph</h2>
+<p>The following module constructs a small two-moons-style dataset and connects each point to nearby neighbors. Change the number of neighbors and observe how the graph changes. Plotly.js is assumed to be loaded once globally by the book header; this chapter does not load Plotly again.</p>
+<div id="ch27-graph-construction-demo" class="ml-interactive" style="width:100%;max-width:950px;min-height:610px;">
+<label for="ch27-graph-k"><strong>Neighbors <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span>:</strong></label> <input id="ch27-graph-k" type="range" min="1" max="12" step="1" value="4" style="width:55%;"> <span id="ch27-graph-k-value">4</span>
+<div id="ch27-graph-plot" style="width:100%;height:560px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch27-graph-construction-demo');
+  const div = document.getElementById('ch27-graph-plot');
+  const slider = document.getElementById('ch27-graph-k');
+  const value = document.getElementById('ch27-graph-k-value');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  const X = [];
+  const labels = [];
+  for (let i=0; i<30; i++) {
+    const t = Math.PI * i / 29;
+    X.push([Math.cos(t), Math.sin(t)]);
+    labels.push(0);
+  }
+  for (let i=0; i<30; i++) {
+    const t = Math.PI * i / 29;
+    X.push([1 - Math.cos(t), 0.45 - Math.sin(t)]);
+    labels.push(1);
+  }
+
+  function dist2(a,b){
+    const dx=a[0]-b[0], dy=a[1]-b[1];
+    return dx*dx + dy*dy;
+  }
+
+  function draw(){
+    const k = Number(slider.value);
+    value.textContent = k;
+    const edgeX = [];
+    const edgeY = [];
+    const n = X.length;
+    const edgeSet = new Set();
+    for (let i=0; i<n; i++) {
+      const neigh = [];
+      for (let j=0; j<n; j++) {
+        if (i !== j) neigh.push([j, dist2(X[i], X[j])]);
+      }
+      neigh.sort((a,b) => a[1]-b[1]);
+      for (let r=0; r<k; r++) {
+        const j = neigh[r][0];
+        const a = Math.min(i,j), b = Math.max(i,j);
+        edgeSet.add(a + '-' + b);
+      }
+    }
+    edgeSet.forEach(key => {
+      const parts = key.split('-').map(Number);
+      const a = parts[0], b = parts[1];
+      edgeX.push(X[a][0], X[b][0], null);
+      edgeY.push(X[a][1], X[b][1], null);
+    });
+
+    const traceEdges = {
+      x: edgeX, y: edgeY, type: 'scatter', mode: 'lines',
+      line: {width: 1}, hoverinfo: 'skip', name: 'neighbor edges'
+    };
+    const tracePoints = {
+      x: X.map(p => p[0]), y: X.map(p => p[1]), type: 'scatter', mode: 'markers',
+      marker: {size: 9, color: labels, colorscale: 'Viridis'},
+      text: labels.map(c => 'true group ' + c), name: 'data points'
+    };
+    Plotly.react(div, [traceEdges, tracePoints], {
+      title: 'A similarity graph changes when k changes',
+      xaxis: {title: 'x1', zeroline: false},
+      yaxis: {title: 'x2', scaleanchor: 'x', zeroline: false},
+      margin: {t: 55, r: 25, b: 55, l: 55},
+      showlegend: true
+    }, {responsive: true});
+  }
+
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

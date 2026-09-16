@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: why accuracy can be misleading</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch11-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-why-accuracy-can-be-misleading" id="interactive-example-3-why-accuracy-can-be-misleading"> Interactive example 3: why accuracy can be misleading</h2>
+<p>The next interactive shows a simple screening model with fixed sensitivity and specificity. Change the prevalence of the positive class and observe how accuracy and precision change.</p>
+<div class="ml-interactive">
+<div id="imbalance-metrics-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+<p><label>Positive prevalence: <span id="imbalance-prev-value">0.10</span> <input id="imbalance-prev-slider" type="range" min="0.01" max="0.50" step="0.01" value="0.10"> </label> <label>Sensitivity / Recall: <span id="imbalance-sens-value">0.85</span> <input id="imbalance-sens-slider" type="range" min="0.10" max="0.99" step="0.01" value="0.85"> </label> <label>Specificity: <span id="imbalance-spec-value">0.90</span> <input id="imbalance-spec-slider" type="range" min="0.10" max="0.99" step="0.01" value="0.90"> </label></p>
+</div>
+<div id="imbalance-metrics-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const prevalence = Number(document.getElementById('imbalance-prev-slider').value);
+    const sensitivity = Number(document.getElementById('imbalance-sens-slider').value);
+    const specificity = Number(document.getElementById('imbalance-spec-slider').value);
+    document.getElementById('imbalance-prev-value').textContent = prevalence.toFixed(2);
+    document.getElementById('imbalance-sens-value').textContent = sensitivity.toFixed(2);
+    document.getElementById('imbalance-spec-value').textContent = specificity.toFixed(2);
+    const n=10000;
+    const P = n*prevalence;
+    const N = n-P;
+    const TP = sensitivity*P;
+    const FN = P-TP;
+    const TN = specificity*N;
+    const FP = N-TN;
+    const accuracy = (TP+TN)/n;
+    const precision = TP/(TP+FP || 1);
+    const recall = sensitivity;
+    const f1 = (precision+recall)>0 ? 2*precision*recall/(precision+recall) : 0;
+    const balAcc = 0.5*(sensitivity+specificity);
+    document.getElementById('imbalance-metrics-summary').textContent = `Expected counts in n=10,000: TP=${TP.toFixed(0)}, FN=${FN.toFixed(0)}, FP=${FP.toFixed(0)}, TN=${TN.toFixed(0)}`;
+    const data = [
+      {x:['TP','FN','FP','TN'], y:[TP,FN,FP,TN], type:'bar', name:'Expected counts', xaxis:'x', yaxis:'y'},
+      {x:['Accuracy','Precision','Recall','F1','Balanced accuracy'], y:[accuracy,precision,recall,f1,balAcc], type:'bar', name:'Metrics', xaxis:'x2', yaxis:'y2'}
+    ];
+    const layout = {
+      title:'Class prevalence changes metric interpretation',
+      grid:{rows:1, columns:2, pattern:'independent'},
+      xaxis:{title:'Confusion count'},
+      yaxis:{title:'Expected count'},
+      xaxis2:{title:'Metric'},
+      yaxis2:{title:'Value', range:[0,1]},
+      margin:{t:60}
+    };
+    Plotly.react('imbalance-metrics-plot', data, layout, {responsive:true});
+  }
+  ['imbalance-prev-slider','imbalance-sens-slider','imbalance-spec-slider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', update);
+  });
+  update();
+})();
+</script>
+</div>
+<p>When prevalence is small, even a modest false positive rate can produce many false positives. Precision may drop even when sensitivity and specificity look strong.</p>
+</main></body></html>

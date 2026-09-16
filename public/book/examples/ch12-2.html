@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: conditioning and gradient descent paths</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch12-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-conditioning-and-gradient-descent-paths" id="interactive-example-2-conditioning-and-gradient-descent-paths"> Interactive example 2: conditioning and gradient descent paths</h2>
+<p>The next visualization shows gradient descent on a quadratic loss. Increase the condition number to see the loss contours become elongated and the path become less direct.</p>
+<div class="ml-interactive">
+<div id="conditioning-gd-plot" style="width:100%;height:560px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Condition number κ: <span id="conditioning-kappa-value">10</span> <input id="conditioning-kappa-slider" type="range" min="1" max="80" step="1" value="10"> </label> <label>Learning rate α: <span id="conditioning-alpha-value">0.12</span> <input id="conditioning-alpha-slider" type="range" min="0.01" max="0.35" step="0.01" value="0.12"> </label></p>
+</div>
+<div id="conditioning-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function linspace(a,b,n){ const out=[]; for(let i=0;i<n;i++) out.push(a+(b-a)*i/(n-1)); return out; }
+  function quadratic(x,y,kappa){ return 0.5*(x*x + kappa*y*y); }
+  function path(kappa, alpha){
+    let x=3.0, y=2.0;
+    const xs=[x], ys=[y], vals=[quadratic(x,y,kappa)];
+    for(let i=0;i<60;i++){
+      const gx=x;
+      const gy=kappa*y;
+      x = x - alpha*gx;
+      y = y - alpha*gy;
+      xs.push(x); ys.push(y); vals.push(quadratic(x,y,kappa));
+      if(!isFinite(x) || !isFinite(y) || Math.abs(x)>1e4 || Math.abs(y)>1e4) break;
+    }
+    return {xs,ys,vals};
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const kappa = Number(document.getElementById('conditioning-kappa-slider').value);
+    const alpha = Number(document.getElementById('conditioning-alpha-slider').value);
+    document.getElementById('conditioning-kappa-value').textContent = String(kappa);
+    document.getElementById('conditioning-alpha-value').textContent = alpha.toFixed(2);
+    const xs = linspace(-3.5,3.5,140);
+    const ys = linspace(-3.0,3.0,140);
+    const z = ys.map(y => xs.map(x => quadratic(x,y,kappa)));
+    const p = path(kappa, alpha);
+    const data = [
+      {x:xs, y:ys, z:z, type:'contour', contours:{coloring:'lines'}, showscale:false, name:'loss contours'},
+      {x:p.xs, y:p.ys, mode:'lines+markers', name:'gradient descent path', line:{width:3}, marker:{size:5}}
+    ];
+    const stable = alpha < 2/kappa;
+    const layout = {
+      margin:{l:50,r:20,t:40,b:45},
+      title:'Gradient descent on an ill-conditioned quadratic',
+      xaxis:{title:'θ1'},
+      yaxis:{title:'θ2', scaleanchor:'x', scaleratio:1},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('conditioning-gd-plot', data, layout, {responsive:true});
+    document.getElementById('conditioning-summary').textContent = `Stability guide for this diagonal quadratic: α < 2/κ = ${(2/kappa).toFixed(3)}. Current α is ${stable ? 'within' : 'outside'} this bound.`;
+  }
+  document.getElementById('conditioning-kappa-slider').addEventListener('input', update);
+  document.getElementById('conditioning-alpha-slider').addEventListener('input', update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

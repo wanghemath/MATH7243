@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script defer src="../bridge.js"></script><title>Book context: Interactive example 1: bias–variance and polynomial degree</title></head><body data-example="ch13-1-context"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="model-complexity-and-the-u-shaped-test-error-curve" id="model-complexity-and-the-u-shaped-test-error-curve"> Model complexity and the U-shaped test-error curve</h2>
+<p>As model complexity increases:</p>
+<ul>
+<li>training error usually decreases;</li>
+<li>squared bias usually decreases;</li>
+<li>variance usually increases;</li>
+<li>test error often decreases first, then increases.</li>
+</ul>
+<p>Examples of complexity controls include:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model family</th>
+<th>Complexity parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>polynomial regression</td>
+<td>polynomial degree</td>
+</tr>
+<tr class="even">
+<td>ridge regression</td>
+<td>smaller <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span> means more flexibility</td>
+</tr>
+<tr class="odd">
+<td>LASSO</td>
+<td>smaller <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span> means more selected features</td>
+</tr>
+<tr class="even">
+<td>logistic regression</td>
+<td>weaker regularization means more flexibility</td>
+</tr>
+<tr class="odd">
+<td>kNN</td>
+<td>smaller <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> means more flexibility</td>
+</tr>
+<tr class="even">
+<td>decision tree</td>
+<td>larger depth means more flexibility</td>
+</tr>
+<tr class="odd">
+<td>random forest</td>
+<td>tree depth, number of features, sample size</td>
+</tr>
+<tr class="even">
+<td>neural network</td>
+<td>number of layers, units, epochs, regularization strength</td>
+</tr>
+<tr class="odd">
+<td>CNN</td>
+<td>architecture size, augmentation, dropout, training epochs</td>
+</tr>
+</tbody>
+</table>
+<div class="math-anchor">
+<p>The goal is not to minimize training error. The goal is to minimize estimated future error.</p>
+</div>
+</main></body></html>

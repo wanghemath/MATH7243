@@ -1,0 +1,29 @@
+{
+  "name": "ml1-section-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "build:github": "node scripts/build-github.mjs",
+    "preview:github": "vite preview --base=/MATH7243/ --host 127.0.0.1",
+    "import:book": "node scripts/import-book.mjs",
+    "test": "node --test tests/math.test.js",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "0.183.2",
+    "ml-matrix": "6.12.1",
+    "katex": "0.18.7",
+    "lucide-react": "^0.577.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1",
+    "@vitejs/plugin-react": "^5.1.4",
+    "cheerio": "1.2.0",
+    "@playwright/test": "1.63.0",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {projection,quadratic,pca,kernel,norm,sub} from '../src/math.js';
+const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
+test('least squares matches the book example and normal equations',()=>{const p=projection([2,3,4]);near(p.theta[0],5/3);near(p.theta[1],8/3);near(p.rss,1/3);near(p.orthogonality,0);});
+test('column scaling preserves the full-rank projection but loses rank at zero',()=>{const a=projection([2,3,4]),b=projection([2,3,4],.01),c=projection([2,3,4],0);near(norm(sub(a.fitted,b.fitted)),0);assert.ok(b.condition>100);assert.equal(c.rank,1);near(c.theta[0],1.5);near(c.rss,11);near(c.orthogonality,0);});
+test('quadratic descent obeys its spectral stability criterion',()=>{const good=quadratic(8,.15,60),bad=quadratic(8,.3,60),edge=quadratic(8,.25,4);assert.ok(good.finalLoss<1e-8);assert.equal(good.stable,true);assert.equal(bad.diverged,true);assert.equal(edge.stable,false);near(good.limit,.25);assert.equal(good.newton[1][0],0);});
+test('PCA reconstruction agrees with discarded singular values',()=>{for(const k of [1,2,3]){const p=pca(k);near(p.error,119*p.values.slice(k).reduce((a,b)=>a+b,0));if(k===3)near(p.error,0);}});
+test('standardized PCA is invariant to positive changes of feature units',()=>{const a=pca(2,.2,true),b=pca(2,3,true);a.values.forEach((v,i)=>near(v,b.values[i]));near(a.retained,b.retained);});
+test('explicit kernel separator classifies rings and responds to its threshold',()=>{near(kernel(2.25).accuracy,1);assert.ok(kernel(.4).accuracy<.6);near(kernel(2.25,0).accuracy,kernel(2.25,1).accuracy);});
+test('all original examples have exact section numbers and both documents',()=>{const b=JSON.parse(fs.readFileSync('src/data/book.json'));const es=b.chapters.flatMap(c=>c.examples);assert.equal(es.length,83);assert.equal(b.chapters.length,28);assert.equal(new Set(es.map(e=>e.number)).size,83);for(const e of es){assert.match(e.number,/^\d+\.\d+/);assert.ok(fs.existsSync(`public/book/examples/${e.id}.html`));assert.ok(fs.existsSync(`public/book/examples/${e.id}-context.html`));}assert.equal(es.find(e=>e.id==='ch26-1').number,'27.6.1');});

@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: prior, likelihood, and posterior</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch10-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-prior-likelihood-and-posterior" id="interactive-example-1-prior-likelihood-and-posterior"> Interactive example 1: prior, likelihood, and posterior</h2>
+<p>The next interactive shows a two-class Gaussian generative classifier in one dimension. Move the sliders to see how the class prior and the test point affect the posterior probability.</p>
+<div class="ml-interactive">
+<div id="gda-bayes-posterior" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+<p><label>Test point x: <span id="gda-x-value">0.00</span><input id="gda-x-slider" type="range" min="-5" max="5" step="0.05" value="0"></label> <label>Prior P(Y=1): <span id="gda-prior-value">0.50</span><input id="gda-prior-slider" type="range" min="0.05" max="0.95" step="0.01" value="0.50"></label></p>
+</div>
+<script>
+(function(){
+  function normalPdf(x, mu, sigma){
+    return Math.exp(-0.5*Math.pow((x-mu)/sigma,2))/(sigma*Math.sqrt(2*Math.PI));
+  }
+  function linspace(a,b,n){
+    const arr=[];
+    for(let i=0;i<n;i++) arr.push(a+(b-a)*i/(n-1));
+    return arr;
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const x0 = parseFloat(document.getElementById('gda-x-slider').value);
+    const p1 = parseFloat(document.getElementById('gda-prior-slider').value);
+    const p0 = 1-p1;
+    const mu0=-1.2, s0=1.0, mu1=1.4, s1=1.25;
+    const xs = linspace(-5,5,300);
+    const f0 = xs.map(x => normalPdf(x,mu0,s0));
+    const f1 = xs.map(x => normalPdf(x,mu1,s1));
+    const post1 = xs.map(x => {
+      const a = p1*normalPdf(x,mu1,s1);
+      const b = p0*normalPdf(x,mu0,s0);
+      return a/(a+b);
+    });
+    const l0 = p0*normalPdf(x0,mu0,s0);
+    const l1 = p1*normalPdf(x0,mu1,s1);
+    const posterior = l1/(l0+l1);
+    document.getElementById('gda-x-value').innerText = x0.toFixed(2);
+    document.getElementById('gda-prior-value').innerText = p1.toFixed(2);
+    const traces = [
+      {x:xs,y:f0,mode:'lines',name:'p(x | Y=0)',line:{width:3}},
+      {x:xs,y:f1,mode:'lines',name:'p(x | Y=1)',line:{width:3}},
+      {x:xs,y:post1,mode:'lines',name:'P(Y=1 | x)',yaxis:'y2',line:{width:3,dash:'dot'}},
+      {x:[x0,x0],y:[0,Math.max(...f0.concat(f1))],mode:'lines',name:'test x',line:{width:3,dash:'dash'}},
+      {x:[x0],y:[posterior],mode:'markers+text',name:'posterior at x',yaxis:'y2',text:[`P(Y=1|x)=${posterior.toFixed(3)}`],textposition:'top center',marker:{size:11}}
+    ];
+    const layout = {
+      title:'Bayes classification: likelihood × prior → posterior',
+      xaxis:{title:'x'},
+      yaxis:{title:'density'},
+      yaxis2:{title:'posterior probability',overlaying:'y',side:'right',range:[0,1]},
+      margin:{t:50,l:55,r:65,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('gda-bayes-posterior', traces, layout, {responsive:true});
+  }
+  document.getElementById('gda-x-slider').addEventListener('input', update);
+  document.getElementById('gda-prior-slider').addEventListener('input', update);
+  update();
+})();
+</script>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Changing the prior changes the decision boundary even when the class likelihoods stay fixed. A class that is more common has a larger prior probability and therefore needs less likelihood evidence to be predicted.</p>
+</div>
+</div>
+</main></body></html>

@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: thresholds, intervals, and shattering on a line</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch28-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-thresholds-intervals-and-shattering-on-a-line" id="interactive-example-2-thresholds-intervals-and-shattering-on-a-line"> Interactive example 2: thresholds, intervals, and shattering on a line</h2>
+<p>This module compares two one-dimensional hypothesis classes:</p>
+<ul>
+<li>thresholds: predict positive to the right of a cutoff;</li>
+<li>intervals: predict positive inside an interval.</li>
+</ul>
+<p>Move the number of points and compare the number of label patterns that each class can produce.</p>
+<div id="ch28-vc-shattering-demo" class="ml-interactive" style="width:100%;max-width:950px;min-height:640px;">
+<label for="ch28-vc-m"><strong>Number of ordered points <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></span>:</strong></label> <input id="ch28-vc-m" type="range" min="1" max="8" step="1" value="4" style="width:60%;"> <span id="ch28-vc-m-value">4</span>
+<div id="ch28-vc-summary" style="margin-top:0.75rem;font-weight:600;">
+
+</div>
+<div id="ch28-vc-plot" style="width:100%;height:540px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch28-vc-shattering-demo');
+  const div = document.getElementById('ch28-vc-plot');
+  const slider = document.getElementById('ch28-vc-m');
+  const value = document.getElementById('ch28-vc-m-value');
+  const summary = document.getElementById('ch28-vc-summary');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  function allPatterns(m){
+    const out = [];
+    for (let z=0; z<Math.pow(2,m); z++) {
+      const arr = [];
+      for (let i=0; i<m; i++) arr.push((z >> i) & 1);
+      out.push(arr);
+    }
+    return out;
+  }
+
+  function thresholdPatterns(m){
+    const set = new Set();
+    for (let c=0; c<=m; c++) {
+      const arr = [];
+      for (let i=0; i<m; i++) arr.push(i>=c ? 1 : 0);
+      set.add(arr.join(''));
+      const arr2 = arr.map(v => 1-v);
+      set.add(arr2.join(''));
+    }
+    return set;
+  }
+
+  function intervalPatterns(m){
+    const set = new Set();
+    set.add(Array(m).fill(0).join(''));
+    for (let a=0; a<m; a++) {
+      for (let b=a; b<m; b++) {
+        const arr = Array(m).fill(0);
+        for (let i=a; i<=b; i++) arr[i]=1;
+        set.add(arr.join(''));
+      }
+    }
+    return set;
+  }
+
+  function draw(){
+    const m = Number(slider.value);
+    value.textContent = m.toString();
+    const all = allPatterns(m);
+    const th = thresholdPatterns(m);
+    const inter = intervalPatterns(m);
+    const total = Math.pow(2,m);
+    const x = Array.from({length:m}, (_,i) => i+1);
+
+    const traces = [];
+    all.forEach((pat, r) => {
+      const code = pat.join('');
+      let cls = 0;
+      if (inter.has(code)) cls = 1;
+      if (th.has(code)) cls = 2;
+      traces.push({
+        x: x,
+        y: Array(m).fill(r),
+        type: 'scatter',
+        mode: 'markers',
+        marker: {size: 10, color: pat, colorscale: [[0,'#cccccc'],[1,'#1f77b4']], cmin:0, cmax:1},
+        hovertemplate: 'pattern '+code+'<extra></extra>',
+        showlegend: false,
+        xaxis: 'x',
+        yaxis: 'y'
+      });
+    });
+
+    const bar = {
+      x: ['all labelings', 'thresholds', 'intervals'],
+      y: [total, th.size, inter.size],
+      type: 'bar',
+      name: 'number of patterns',
+      xaxis: 'x2',
+      yaxis: 'y2'
+    };
+    traces.push(bar);
+
+    const thShatter = th.size === total;
+    const intShatter = inter.size === total;
+    summary.textContent = 'Thresholds produce ' + th.size + ' of ' + total + ' patterns. Intervals produce ' + inter.size + ' of ' + total + ' patterns. ' +
+      'Shattered by thresholds? ' + (thShatter ? 'yes' : 'no') + '. Shattered by intervals? ' + (intShatter ? 'yes' : 'no') + '.';
+
+    Plotly.react(div, traces, {
+      title: 'Label patterns on ordered one-dimensional points',
+      grid: {rows: 1, columns: 2, pattern: 'independent'},
+      xaxis: {title: 'ordered point index'},
+      yaxis: {title: 'labeling pattern index', showticklabels: false},
+      xaxis2: {title: 'hypothesis class'},
+      yaxis2: {title: 'number of possible patterns'},
+      margin: {t: 60, r: 30, b: 70, l: 55},
+      showlegend: false
+    }, {responsive: true});
+  }
+
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

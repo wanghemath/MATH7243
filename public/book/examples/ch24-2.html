@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: explained variance and reconstruction error</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch24-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-explained-variance-and-reconstruction-error" id="interactive-example-2-explained-variance-and-reconstruction-error"> Interactive example 2: explained variance and reconstruction error</h2>
+<p>The slider controls the number of retained components. As <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> increases, cumulative explained variance increases and reconstruction error decreases.</p>
+<div class="ml-interactive" id="ch24-explained-variance-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: explained variance and reconstruction error</h3>
+    <p>Keep more components and compare cumulative explained variance with remaining reconstruction error.</p>
+  </div>
+  <div class="controls">
+    <label for="ch24-k-slider">Number of components k: <span id="ch24-k-value">2</span></label>
+    <input id="ch24-k-slider" type="range" min="1" max="10" step="1" value="2">
+    <span id="ch24-ev-value" style="margin-left:1rem;font-weight:600;"></span>
+  </div>
+  <div id="ch24-explained-variance-plot" style="width:100%;height:480px;"></div>
+</div>
+
+<script>
+(function(){
+  const lambdas = [5.2, 2.1, 0.9, 0.55, 0.32, 0.21, 0.13, 0.09, 0.05, 0.03];
+  const total = lambdas.reduce((a,b)=>a+b,0);
+  const ratios = lambdas.map(v=>v/total);
+  const cumulative = [];
+  ratios.reduce((s,v,i)=>{ cumulative[i]=s+v; return s+v; },0);
+  const remaining = cumulative.map(c=>1-c);
+
+  function draw(){
+    const k = parseInt(document.getElementById('ch24-k-slider').value);
+    document.getElementById('ch24-k-value').innerText = k;
+    document.getElementById('ch24-ev-value').innerText = 'cumulative explained variance = ' + (100*cumulative[k-1]).toFixed(1) + '%';
+    const x = Array.from({length:10}, (_,i)=>i+1);
+    const bars = {x:x, y:ratios, type:'bar', name:'individual explained variance'};
+    const cum = {x:x, y:cumulative, type:'scatter', mode:'lines+markers', name:'cumulative explained variance', yaxis:'y'};
+    const rem = {x:x, y:remaining, type:'scatter', mode:'lines+markers', name:'relative reconstruction error', line:{dash:'dash'}};
+    const chosen = {x:[k,k], y:[0,1], mode:'lines', type:'scatter', name:'chosen k', line:{width:3, dash:'dot'}};
+    Plotly.react('ch24-explained-variance-plot', [bars,cum,rem,chosen], {
+      margin:{l:60,r:20,t:20,b:50},
+      xaxis:{title:'component index', dtick:1},
+      yaxis:{title:'proportion', range:[0,1.05], tickformat:'.0%'},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)',
+      plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('ch24-k-slider').addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

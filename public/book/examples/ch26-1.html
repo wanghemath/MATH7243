@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: one-dimensional Gaussian mixtures</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch26-1"><main class="book-reader">
+<h3 class="anchored" data-anchor-id="interactive-example-1-one-dimensional-gaussian-mixtures"> Interactive example 1: one-dimensional Gaussian mixtures</h3>
+<p>The following module shows how a mixture density changes as the component means move apart. Plotly.js is assumed to be loaded once globally by the book header; this chapter does not load Plotly again.</p>
+<div id="ch26-gmm-density-demo" class="ml-interactive" style="width:100%;max-width:900px;min-height:560px;">
+<label for="ch26-gmm-density-sep"><strong>Component separation:</strong></label> <input id="ch26-gmm-density-sep" type="range" min="0" max="5" step="0.1" value="2.4" style="width:60%;"> <span id="ch26-gmm-density-value">2.4</span>
+<div id="ch26-gmm-density-plot" style="width:100%;height:500px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch26-gmm-density-demo');
+  const div = document.getElementById('ch26-gmm-density-plot');
+  const slider = document.getElementById('ch26-gmm-density-sep');
+  const value = document.getElementById('ch26-gmm-density-value');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  function normalPdf(x, mu, sigma){
+    return Math.exp(-0.5*Math.pow((x-mu)/sigma,2))/(sigma*Math.sqrt(2*Math.PI));
+  }
+
+  const xs = [];
+  for (let i=0; i<=400; i++) xs.push(-6 + 12*i/400);
+
+  function draw(){
+    const sep = Number(slider.value);
+    value.textContent = sep.toFixed(1);
+    const weights = [0.35, 0.45, 0.20];
+    const means = [-sep, 0.5, sep+0.7];
+    const sigmas = [0.75, 1.05, 0.55];
+    const comp = [];
+    for (let k=0;k<3;k++){
+      comp.push(xs.map(x => weights[k]*normalPdf(x, means[k], sigmas[k])));
+    }
+    const mixture = xs.map((x,i) => comp[0][i] + comp[1][i] + comp[2][i]);
+    const traces = [
+      {x:xs, y:comp[0], mode:'lines', type:'scatter', name:'pi1 N(mu1, sigma1)'},
+      {x:xs, y:comp[1], mode:'lines', type:'scatter', name:'pi2 N(mu2, sigma2)'},
+      {x:xs, y:comp[2], mode:'lines', type:'scatter', name:'pi3 N(mu3, sigma3)'},
+      {x:xs, y:mixture, mode:'lines', type:'scatter', name:'mixture density', line:{width:4}}
+    ];
+    Plotly.react(div, traces, {
+      title:'A Gaussian mixture is a weighted sum of Gaussian densities',
+      xaxis:{title:'x'},
+      yaxis:{title:'density'},
+      margin:{t:60,l:55,r:20,b:50}
+    }, {responsive:true, displayModeBar:false});
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

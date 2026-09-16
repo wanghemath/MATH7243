@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script defer src="../bridge.js"></script><title>Book context: Interactive example 3: data, features, model, prediction</title></head><body data-example="ch02-3-context"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="data-leakage" id="data-leakage"> Data leakage</h2>
+<p><strong>Data leakage</strong> occurs when information not available at prediction time enters the training process. Leakage can make a model appear much better than it really is.</p>
+<p>Examples:</p>
+<ol type="1">
+<li>Scaling features using the full dataset before splitting into train and test.</li>
+<li>Including a feature recorded after the target event.</li>
+<li>Duplicating nearly identical observations across train and test.</li>
+<li>Using patient visits from the same patient in both train and test when the goal is performance on new patients.</li>
+<li>Tuning hyperparameters repeatedly on the test set.</li>
+</ol>
+<p>A useful question is:</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Would&nbsp;this&nbsp;information&nbsp;be&nbsp;available&nbsp;at&nbsp;the&nbsp;moment&nbsp;the&nbsp;prediction&nbsp;is&nbsp;made?</mtext></mrow><annotation encoding="application/x-tex">
+\text{Would this information be available at the moment the prediction is made?}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">Would&nbsp;this&nbsp;information&nbsp;be&nbsp;available&nbsp;at&nbsp;the&nbsp;moment&nbsp;the&nbsp;prediction&nbsp;is&nbsp;made?</span></span></span></span></span></span></span></p>
+<p>If the answer is no, the feature should not be used.</p>
+</main></body></html>

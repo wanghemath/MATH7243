@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: cross-entropy for one observation</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch09-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-cross-entropy-for-one-observation" id="interactive-example-3-cross-entropy-for-one-observation"> Interactive example 3: cross-entropy for one observation</h2>
+<p>For one observation with true class <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>, the loss is</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mn>1</mn></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+L=-\log p_1.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></span></p>
+<p>The next plot shows how the loss changes over the probability simplex. The loss becomes very large when the model assigns very small probability to the true class.</p>
+<div id="ch09-ce-controls" class="interactive-panel" style="border:1px solid rgba(36,99,235,.22);border-radius:.9rem;padding:1rem;margin:1rem 0;">
+<p><label>True class: <select id="ch09-true-class"> <option value="0">class 1</option> <option value="1">class 2</option> <option value="2">class 3</option> </select> </label></p>
+</div>
+<div id="ch09-ce-plot" style="width:100%;height:560px;">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const plot = document.getElementById("ch09-ce-plot");
+    const select = document.getElementById("ch09-true-class");
+    if(!plot || !window.Plotly){ if(plot){ plot.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; } return; }
+    function draw(){
+      const y = parseInt(select.value);
+      const xs=[], ys=[], loss=[], text=[];
+      for(let i=0;i<=40;i++){
+        for(let j=0;j<=40-i;j++){
+          const p1 = i/40;
+          const p2 = j/40;
+          const p3 = 1-p1-p2;
+          const p = [p1,p2,p3];
+          const x = p2 + 0.5*p3;
+          const yy = (Math.sqrt(3)/2)*p3;
+          xs.push(x); ys.push(yy); loss.push(-Math.log(Math.max(p[y],1e-6))); text.push("p=("+p.map(v=>v.toFixed(2)).join(", ")+")<br>loss="+loss[loss.length-1].toFixed(2));
+        }
+      }
+      Plotly.react(plot, [
+        {x:xs, y:ys, mode:"markers", type:"scatter", marker:{size:8, color:loss, colorscale:"Viridis", colorbar:{title:"loss"}}, text:text, hovertemplate:"%{text}<extra></extra>", name:"cross-entropy"},
+        {x:[0,1,0.5,0], y:[0,0,Math.sqrt(3)/2,0], mode:"lines", type:"scatter", name:"simplex boundary"}
+      ], {
+        title:"Cross-entropy loss over the three-class probability simplex",
+        xaxis:{visible:false, range:[-0.1,1.1]},
+        yaxis:{visible:false, range:[-0.1,1.0], scaleanchor:"x", scaleratio:1},
+        margin:{t:55,l:20,r:20,b:20},
+        legend:{orientation:"h"}
+      }, {responsive:true});
+    }
+    select.addEventListener("change", draw);
+    draw();
+  });
+})();
+</script>
+</main></body></html>

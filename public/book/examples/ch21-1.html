@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: \(k\)-NN decision boundaries</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch21-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-k-nn-decision-boundaries" id="interactive-example-1-k-nn-decision-boundaries"> Interactive example 1: <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span>-NN decision boundaries</h2>
+<p>Change <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> and the distance metric. Notice that smaller <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> produces more irregular boundaries and larger <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> produces smoother boundaries.</p>
+<div class="ml-interactive" id="knn-boundary-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: k-NN classification boundary</h3>
+    <p>Choose the number of neighbors and distance metric. The background color shows the predicted class.</p>
+  </div>
+  <div class="controls">
+    <label for="knn-k-slider">k: <span id="knn-k-value">5</span></label>
+    <input id="knn-k-slider" type="range" min="1" max="21" step="2" value="5">
+    <label for="knn-metric-select">Metric:</label>
+    <select id="knn-metric-select">
+      <option value="euclidean">Euclidean</option>
+      <option value="manhattan">Manhattan</option>
+    </select>
+  </div>
+  <div id="knn-boundary-plot" style="width:100%;height:520px;"></div>
+</div>
+
+<script>
+(function(){
+  const xs = [0.1,0.4,0.8,1.0,1.1,1.4,1.7,1.9,2.1,2.2,2.4,2.8,3.0,3.2,3.4,3.7,4.0,4.2,4.5,4.8,
+              0.3,0.6,0.9,1.2,1.5,1.8,2.1,2.5,2.8,3.1,3.4,3.8,4.1,4.4,4.7,5.0];
+  const ys = [1.0,1.3,1.1,1.6,2.0,1.7,2.1,2.5,2.1,2.7,2.9,2.5,3.0,3.4,3.1,3.6,3.8,3.5,4.0,4.2,
+              4.2,3.8,4.5,4.0,4.6,4.3,4.9,4.5,5.0,4.6,5.1,4.7,5.2,4.9,5.4,5.1];
+  const labels = xs.map((x, i) => i < 20 ? 0 : 1);
+
+  function dist(a,b,c,d,metric){
+    if(metric === 'manhattan') return Math.abs(a-c)+Math.abs(b-d);
+    return Math.sqrt((a-c)*(a-c)+(b-d)*(b-d));
+  }
+  function pred(x,y,k,metric){
+    const arr = xs.map((a,i)=>({d:dist(x,y,a,ys[i],metric), lab:labels[i]}));
+    arr.sort((u,v)=>u.d-v.d);
+    let votes0 = 0, votes1 = 0;
+    for(let i=0;i<k;i++){
+      if(arr[i].lab === 0) votes0++; else votes1++;
+    }
+    return votes1 > votes0 ? 1 : 0;
+  }
+  function draw(){
+    const k = parseInt(document.getElementById('knn-k-slider').value);
+    const metric = document.getElementById('knn-metric-select').value;
+    document.getElementById('knn-k-value').innerText = k;
+
+    const gx = [], gy = [], gz = [];
+    const m = 80;
+    for(let j=0;j<m;j++){
+      const y = 0.5 + j*(5.5-0.5)/(m-1);
+      gy.push(y);
+    }
+    for(let i=0;i<m;i++){
+      const x = -0.1 + i*(5.3+0.1)/(m-1);
+      gx.push(x);
+    }
+    for(let j=0;j<m;j++){
+      const row = [];
+      for(let i=0;i<m;i++) row.push(pred(gx[i],gy[j],k,metric));
+      gz.push(row);
+    }
+
+    const heat = {
+      x: gx, y: gy, z: gz,
+      type: 'heatmap', showscale: false, opacity: 0.35,
+      colorscale: [[0,'#4C78A8'],[0.5,'#4C78A8'],[0.5,'#F58518'],[1,'#F58518']],
+      hoverinfo: 'skip'
+    };
+    const pts0 = {x: xs.filter((_,i)=>labels[i]===0), y: ys.filter((_,i)=>labels[i]===0),
+      mode:'markers', type:'scatter', name:'Class 0', marker:{size:10, color:'#4C78A8', line:{color:'white', width:1}}};
+    const pts1 = {x: xs.filter((_,i)=>labels[i]===1), y: ys.filter((_,i)=>labels[i]===1),
+      mode:'markers', type:'scatter', name:'Class 1', marker:{size:10, color:'#F58518', symbol:'diamond', line:{color:'white', width:1}}};
+    Plotly.react('knn-boundary-plot', [heat, pts0, pts1], {
+      margin:{l:50,r:20,t:20,b:50},
+      xaxis:{title:'feature 1'}, yaxis:{title:'feature 2'},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('knn-k-slider').addEventListener('input', draw);
+  document.getElementById('knn-metric-select').addEventListener('change', draw);
+  draw();
+})();
+</script>
+</main></body></html>

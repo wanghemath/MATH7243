@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: hidden-state recurrence</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch18-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-hidden-state-recurrence" id="interactive-example-1-hidden-state-recurrence"> Interactive example 1: hidden-state recurrence</h2>
+<p>The following interactive demonstration shows a one-dimensional RNN-like recurrence</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+h_t=\tanh(a h_{t-1}+b x_t).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></span></p>
+<p>Changing the recurrent weight <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></span> changes how strongly the hidden state remembers the past. Changing the input scale <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> changes how strongly the current input affects the state.</p>
+<div class="ml-interactive">
+<div id="rnn-hidden-state-demo" style="width:100%;max-width:900px;height:470px;">
+
+</div>
+<div style="max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Recurrent weight a: <span id="rnn-a-val">0.80</span><br> <input id="rnn-a-slider" type="range" min="-1.5" max="1.5" step="0.05" value="0.80" style="width:100%;"> </label> <label>Input weight b: <span id="rnn-b-val">1.00</span><br> <input id="rnn-b-slider" type="range" min="0" max="2.5" step="0.05" value="1.00" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  function compute(a,b){
+    const T=40;
+    const t=[], x=[], h=[];
+    let prev=0;
+    for(let i=0;i<T;i++){
+      t.push(i+1);
+      const xi = (i===4 ? 1.5 : 0) + 0.35*Math.sin(0.55*i) + 0.15*Math.cos(0.18*i);
+      x.push(xi);
+      const hi = Math.tanh(a*prev + b*xi);
+      h.push(hi);
+      prev=hi;
+    }
+    return {t,x,h};
+  }
+  function draw(){
+    const a=parseFloat(document.getElementById('rnn-a-slider').value);
+    const b=parseFloat(document.getElementById('rnn-b-slider').value);
+    document.getElementById('rnn-a-val').textContent=a.toFixed(2);
+    document.getElementById('rnn-b-val').textContent=b.toFixed(2);
+    const d=compute(a,b);
+    const traces=[
+      {x:d.t,y:d.x,mode:'lines+markers',name:'input x_t'},
+      {x:d.t,y:d.h,mode:'lines+markers',name:'hidden state h_t'}
+    ];
+    const layout={
+      title:'One-dimensional recurrent hidden state',
+      xaxis:{title:'time step t'},
+      yaxis:{title:'value',range:[-1.8,1.8]},
+      margin:{l:50,r:20,t:55,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('rnn-hidden-state-demo',traces,layout,{responsive:true});
+  }
+  document.getElementById('rnn-a-slider').addEventListener('input',draw);
+  document.getElementById('rnn-b-slider').addEventListener('input',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

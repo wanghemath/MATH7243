@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: bootstrap distribution of the sample mean</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch13-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-bootstrap-distribution-of-the-sample-mean" id="interactive-example-3-bootstrap-distribution-of-the-sample-mean"> Interactive example 3: bootstrap distribution of the sample mean</h2>
+<p>The next visualization repeatedly samples with replacement from a small dataset and plots the bootstrap distribution of the sample mean.</p>
+<div class="ml-interactive">
+<div id="bootstrap-plot" style="width:100%;height:500px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Bootstrap repetitions B: <span id="boot-b-value">300</span> <input id="boot-b-slider" type="range" min="50" max="1000" step="50" value="300"> </label> <label>Sample size n: <span id="boot-n-value">30</span> <input id="boot-n-slider" type="range" min="10" max="100" step="5" value="30"> </label></p>
+</div>
+<div id="bootstrap-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function rng(seed){ let s = seed; return function(){ s = (1664525*s + 1013904223) % 4294967296; return s/4294967296; }; }
+  function normal(rand){ const u=Math.max(rand(),1e-12), v=Math.max(rand(),1e-12); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function quantile(arr,q){ const a=arr.slice().sort((x,y)=>x-y); const pos=(a.length-1)*q; const lo=Math.floor(pos), hi=Math.ceil(pos); if(lo===hi) return a[lo]; return a[lo]*(hi-pos)+a[hi]*(pos-lo); }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const B = Number(document.getElementById('boot-b-slider').value);
+    const n = Number(document.getElementById('boot-n-slider').value);
+    document.getElementById('boot-b-value').textContent = B;
+    document.getElementById('boot-n-value').textContent = n;
+    const rand = rng(1000+n+B);
+    const data0 = Array.from({length:n}, () => 2 + normal(rand));
+    const means = [];
+    for(let b=0;b<B;b++){
+      let s=0;
+      for(let i=0;i<n;i++){
+        const idx = Math.floor(rand()*n);
+        s += data0[idx];
+      }
+      means.push(s/n);
+    }
+    const sampleMean = data0.reduce((s,v)=>s+v,0)/n;
+    const lo = quantile(means,0.025), hi = quantile(means,0.975);
+    const trace = {x:means,type:'histogram',nbinsx:35,name:'bootstrap means'};
+    const layout = {margin:{l:50,r:20,t:45,b:45},title:'Bootstrap distribution of sample mean',xaxis:{title:'bootstrap sample mean'},yaxis:{title:'count'},shapes:[
+      {type:'line',x0:sampleMean,x1:sampleMean,y0:0,y1:1,yref:'paper',line:{width:3,dash:'dash'}},
+      {type:'line',x0:lo,x1:lo,y0:0,y1:1,yref:'paper',line:{width:2,dash:'dot'}},
+      {type:'line',x0:hi,x1:hi,y0:0,y1:1,yref:'paper',line:{width:2,dash:'dot'}}
+    ]};
+    Plotly.react('bootstrap-plot',[trace],layout,{responsive:true});
+    document.getElementById('bootstrap-summary').textContent = `Sample mean ≈ ${sampleMean.toFixed(3)}; bootstrap 95% percentile interval ≈ [${lo.toFixed(3)}, ${hi.toFixed(3)}].`;
+  }
+  document.getElementById('boot-b-slider').addEventListener('input',update);
+  document.getElementById('boot-n-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

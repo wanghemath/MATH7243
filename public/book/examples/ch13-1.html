@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: bias–variance and polynomial degree</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch13-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-biasvariance-and-polynomial-degree" id="interactive-example-1-biasvariance-and-polynomial-degree"> Interactive example 1: bias–variance and polynomial degree</h2>
+<p>This visualization simulates noisy data from a smooth nonlinear function. Change the polynomial degree and the noise level. Watch how training error and test error behave differently.</p>
+<div class="ml-interactive">
+<div id="bv-poly-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Polynomial degree: <span id="bv-degree-value">3</span> <input id="bv-degree-slider" type="range" min="0" max="15" step="1" value="3"> </label> <label>Noise level: <span id="bv-noise-value">0.30</span> <input id="bv-noise-slider" type="range" min="0.05" max="0.80" step="0.05" value="0.30"> </label></p>
+</div>
+<div id="bv-poly-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function rng(seed){ let s = seed; return function(){ s = (1664525*s + 1013904223) % 4294967296; return s/4294967296; }; }
+  function normal(rand){
+    const u = Math.max(rand(), 1e-12), v = Math.max(rand(), 1e-12);
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  function truef(x){ return Math.sin(2.2*x) + 0.35*x; }
+  function linspace(a,b,n){ const out=[]; for(let i=0;i<n;i++) out.push(a+(b-a)*i/(n-1)); return out; }
+  function transpose(A){ return A[0].map((_,j)=>A.map(row=>row[j])); }
+  function matmul(A,B){ return A.map(row => B[0].map((_,j)=>row.reduce((s,_,k)=>s+row[k]*B[k][j],0))); }
+  function solve(A,b){
+    const n=A.length; const M=A.map((r,i)=>r.slice().concat([b[i]]));
+    for(let i=0;i<n;i++){
+      let max=i; for(let k=i+1;k<n;k++){ if(Math.abs(M[k][i])>Math.abs(M[max][i])) max=k; }
+      const tmp=M[i]; M[i]=M[max]; M[max]=tmp;
+      const pivot = Math.abs(M[i][i])<1e-10 ? (M[i][i] < 0 ? -1e-10 : 1e-10) : M[i][i];
+      for(let j=i;j<=n;j++) M[i][j] /= pivot;
+      for(let k=0;k<n;k++) if(k!==i){ const f=M[k][i]; for(let j=i;j<=n;j++) M[k][j]-=f*M[i][j]; }
+    }
+    return M.map(r=>r[n]);
+  }
+  function design(xs,deg){ return xs.map(x => { const row=[]; for(let j=0;j<=deg;j++) row.push(Math.pow(x,j)); return row; }); }
+  function fitPoly(xs,ys,deg){
+    const X=design(xs,deg), Xt=transpose(X), XtX=matmul(Xt,X), Xty=Xt.map(row=>row.reduce((s,v,i)=>s+v*ys[i],0));
+    const lam = 1e-8;
+    for(let j=0;j<XtX.length;j++) XtX[j][j]+=lam;
+    return solve(XtX,Xty);
+  }
+  function predict(beta,x){ return beta.reduce((s,b,j)=>s+b*Math.pow(x,j),0); }
+  const rand = rng(7243);
+  const xTrain = linspace(-2.7,2.7,28);
+  const epsBase = xTrain.map(()=>normal(rand));
+  const xTest = linspace(-3,3,240);
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const deg = Number(document.getElementById('bv-degree-slider').value);
+    const noise = Number(document.getElementById('bv-noise-slider').value);
+    document.getElementById('bv-degree-value').textContent = deg;
+    document.getElementById('bv-noise-value').textContent = noise.toFixed(2);
+    const yTrain = xTrain.map((x,i)=>truef(x)+noise*epsBase[i]);
+    const beta = fitPoly(xTrain,yTrain,deg);
+    const yhatTrain = xTrain.map(x=>predict(beta,x));
+    const yTrueTest = xTest.map(truef);
+    const yhatTest = xTest.map(x=>predict(beta,x));
+    const trainMSE = yTrain.reduce((s,y,i)=>s+Math.pow(y-yhatTrain[i],2),0)/yTrain.length;
+    const testMSE = yTrueTest.reduce((s,y,i)=>s+Math.pow(y-yhatTest[i],2),0)/yTrueTest.length;
+    const data = [
+      {x:xTrain,y:yTrain,mode:'markers',name:'training data',marker:{size:8}},
+      {x:xTest,y:yTrueTest,mode:'lines',name:'true function',line:{width:3}},
+      {x:xTest,y:yhatTest,mode:'lines',name:'polynomial fit',line:{width:3,dash:'dash'}}
+    ];
+    const layout = {margin:{l:50,r:20,t:45,b:45},title:'Polynomial complexity: training fit versus future behavior',xaxis:{title:'x'},yaxis:{title:'y'},legend:{orientation:'h'}};
+    Plotly.react('bv-poly-plot',data,layout,{responsive:true});
+    let diagnosis = 'balanced region';
+    if(deg <= 1) diagnosis = 'likely underfitting: high bias';
+    if(deg >= 10) diagnosis = 'likely overfitting: high variance';
+    document.getElementById('bv-poly-summary').textContent = `Train MSE ≈ ${trainMSE.toFixed(3)}; clean test MSE ≈ ${testMSE.toFixed(3)}; diagnosis: ${diagnosis}.`;
+  }
+  document.getElementById('bv-degree-slider').addEventListener('input',update);
+  document.getElementById('bv-noise-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

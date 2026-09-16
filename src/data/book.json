@@ -1,0 +1,1195 @@
+{
+  "title": "Machine Learning 1",
+  "parts": [
+    {
+      "id": "foundations",
+      "title": "Part I. Foundations and the Machine Learning Workflow",
+      "purpose": "Build the ML workflow and mathematical language.",
+      "chapters": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "linear-methods",
+      "title": "Part II. Linear Methods for Regression and Classification",
+      "purpose": "Introduce linear regression and linear classification early.",
+      "chapters": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "evaluation",
+      "title": "Part III. Evaluation, Optimization, and Generalization",
+      "purpose": "Develop evaluation, optimization, and generalization tools.",
+      "chapters": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "id": "modern-ai",
+      "title": "Part IV. Neural Networks, CNNs, Sequence Models, and Modern AI",
+      "purpose": "Prepare neural-network, CNN, sequence-model, and transformer projects.",
+      "chapters": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "id": "nonlinear",
+      "title": "Part V. Classical Nonlinear Supervised Methods",
+      "purpose": "Study alternatives and baselines for tabular, text, and nonlinear prediction.",
+      "chapters": [
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "id": "unsupervised",
+      "title": "Part VI. Unsupervised Learning and Latent Structure",
+      "purpose": "Study dimension reduction, clustering, mixtures, and graph-based learning.",
+      "chapters": [
+        24,
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "id": "theory-project",
+      "title": "Part VII. Learning Theory and Final Project Communication",
+      "purpose": "Connect learning theory with final-project communication.",
+      "chapters": [
+        28
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "What Is Machine Learning?",
+      "focus": "AI, ML, deep learning, learning pipeline, first workflow",
+      "chapterFile": "chapter-01-what-is-machine-learning.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-01-what-is-machine-learning.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-01-first-ml-workflow.ipynb",
+      "labFile": "chapter-01-first-ml-workflow.ipynb",
+      "partId": "foundations",
+      "examples": [
+        {
+          "id": "ch01-1",
+          "anchor": "interactive-example-1-the-ml-pipeline",
+          "number": "2.11",
+          "title": "Interactive example 1: the ML pipeline",
+          "original3d": false,
+          "contextNumber": "2.10",
+          "contextTitle": "The standard machine learning workflow"
+        },
+        {
+          "id": "ch01-2",
+          "anchor": "interactive-example-2-parameters-and-loss",
+          "number": "2.12",
+          "title": "Interactive example 2: parameters and loss",
+          "original3d": false,
+          "contextNumber": "2.10",
+          "contextTitle": "The standard machine learning workflow"
+        }
+      ],
+      "sourceSha256": "27877be94b1c64ae5c9b9468c72b47c478b166e691cf7f05dd86c366f4733ad6"
+    },
+    {
+      "number": 2,
+      "title": "Data, Features, Labels, and Prediction Problems",
+      "focus": "data matrices, features, targets, preprocessing",
+      "chapterFile": "chapter-02-data-features-labels-prediction-problems.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-02-data-features-labels-prediction-problems.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-02-data-preparation.ipynb",
+      "labFile": "chapter-02-data-preparation.ipynb",
+      "partId": "foundations",
+      "examples": [
+        {
+          "id": "ch02-1",
+          "anchor": "interactive-example-1-traintest-split",
+          "number": "3.14",
+          "title": "Interactive example 1: train/test split",
+          "original3d": false,
+          "contextNumber": "3.13",
+          "contextTitle": "Data leakage"
+        },
+        {
+          "id": "ch02-2",
+          "anchor": "interactive-example-2-feature-scaling",
+          "number": "3.15",
+          "title": "Interactive example 2: feature scaling",
+          "original3d": false,
+          "contextNumber": "3.13",
+          "contextTitle": "Data leakage"
+        },
+        {
+          "id": "ch02-3",
+          "anchor": "interactive-example-3-data-features-model-prediction",
+          "number": "3.16",
+          "title": "Interactive example 3: data, features, model, prediction",
+          "original3d": false,
+          "contextNumber": "3.13",
+          "contextTitle": "Data leakage"
+        }
+      ],
+      "sourceSha256": "491fd1836ba266ed5ca827d6c1358ca0ee7316d193e18e4672f089b0252a0170"
+    },
+    {
+      "number": 3,
+      "title": "Mathematical Toolkit for ML",
+      "focus": "linear algebra, calculus, probability, gradients",
+      "chapterFile": "chapter-03-mathematical-toolkit-for-ml.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-03-mathematical-toolkit-for-ml.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-03-math-review.ipynb",
+      "labFile": "chapter-03-math-review.ipynb",
+      "partId": "foundations",
+      "examples": [
+        {
+          "id": "ch03-1",
+          "anchor": "interactive-example-1-norm-geometry",
+          "number": "4.6",
+          "title": "Interactive example 1: norm geometry",
+          "original3d": false,
+          "contextNumber": "4.5",
+          "contextTitle": "Distances and similarities"
+        },
+        {
+          "id": "ch03-2",
+          "anchor": "interactive-example-2-projection-onto-a-line",
+          "number": "4.9",
+          "title": "Interactive example 2: projection onto a line",
+          "original3d": false,
+          "contextNumber": "4.8",
+          "contextTitle": "Projections and least squares geometry"
+        },
+        {
+          "id": "ch03-3",
+          "anchor": "interactive-example-3-gradient-descent-on-a-quadratic-loss",
+          "number": "4.14",
+          "title": "Interactive example 3: gradient descent on a quadratic loss",
+          "original3d": false,
+          "contextNumber": "4.13",
+          "contextTitle": "Common gradients in machine learning"
+        }
+      ],
+      "sourceSha256": "ced21145b5ce940d64958f52104a0a6f024f813c7c9b0a937b06e5d03888ecdf"
+    },
+    {
+      "number": 4,
+      "title": "Linear Regression: The First Supervised Model",
+      "focus": "least squares, design matrix, first baseline",
+      "chapterFile": "chapter-04-linear-regression-first-supervised-model.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-04-linear-regression-first-supervised-model.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-04-linear-regression-scratch.ipynb",
+      "labFile": "chapter-04-linear-regression-scratch.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch04-1",
+          "anchor": "interactive-example-1-fitting-a-line",
+          "number": "5.16",
+          "title": "Interactive example 1: fitting a line",
+          "original3d": false,
+          "contextNumber": "5.15",
+          "contextTitle": "Feature scaling"
+        },
+        {
+          "id": "ch04-2",
+          "anchor": "interactive-example-2-the-rss-surface",
+          "number": "5.17",
+          "title": "Interactive example 2: the RSS surface",
+          "original3d": true,
+          "contextNumber": "5.15",
+          "contextTitle": "Feature scaling"
+        },
+        {
+          "id": "ch04-3",
+          "anchor": "interactive-example-3-multiple-regression-as-a-plane",
+          "number": "5.18",
+          "title": "Interactive example 3: multiple regression as a plane",
+          "original3d": true,
+          "contextNumber": "5.15",
+          "contextTitle": "Feature scaling"
+        }
+      ],
+      "sourceSha256": "959115ad8893f53e1d30f87173fffcf6806ecd42b734d03e0bb1cf897a674c0a"
+    },
+    {
+      "number": 5,
+      "title": "Least Squares, Matrix Calculus, and Geometry",
+      "focus": "normal equations, projection, QR/SVD viewpoint",
+      "chapterFile": "chapter-05-least-squares-matrix-calculus-geometry.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-05-least-squares-matrix-calculus-geometry.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-05-least-squares-geometry.ipynb",
+      "labFile": "chapter-05-least-squares-geometry.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch05-1",
+          "anchor": "interactive-example-1-projection-geometry",
+          "number": "6.7",
+          "title": "Interactive example 1: projection geometry",
+          "original3d": true,
+          "contextNumber": "6.6",
+          "contextTitle": "Geometry: the column space of the design matrix"
+        },
+        {
+          "id": "ch05-2",
+          "anchor": "interactive-example-2-quadratic-loss-surface-and-gradient",
+          "number": "6.13",
+          "title": "Interactive example 2: quadratic loss surface and gradient",
+          "original3d": false,
+          "contextNumber": "6.12",
+          "contextTitle": "Numerical methods for least squares"
+        },
+        {
+          "id": "ch05-3",
+          "anchor": "interactive-example-3-collinearity-and-coefficient-instability",
+          "number": "6.15",
+          "title": "Interactive example 3: collinearity and coefficient instability",
+          "original3d": false,
+          "contextNumber": "6.14",
+          "contextTitle": "Conditioning and collinearity"
+        }
+      ],
+      "sourceSha256": "738a8ed1d485196bebd56450ffefde6f078105f01f280fbae819d021a68fefd8"
+    },
+    {
+      "number": 6,
+      "title": "Linear Regression Assumptions and Diagnostics",
+      "focus": "residuals, assumptions, diagnostics, repair",
+      "chapterFile": "chapter-06-linear-regression-assumptions-diagnostics.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-06-linear-regression-assumptions-diagnostics.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-06-regression-diagnostics.ipynb",
+      "labFile": "chapter-06-regression-diagnostics.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch06-1",
+          "anchor": "interactive-example-1-nonlinearity-and-residual-patterns",
+          "number": "7.10",
+          "title": "Interactive example 1: nonlinearity and residual patterns",
+          "original3d": false,
+          "contextNumber": "7.9",
+          "contextTitle": "What residual plots should look like"
+        },
+        {
+          "id": "ch06-2",
+          "anchor": "interactive-example-2-heteroscedasticity",
+          "number": "7.13",
+          "title": "Interactive example 2: heteroscedasticity",
+          "original3d": false,
+          "contextNumber": "7.12",
+          "contextTitle": "Diagnosing heteroscedasticity"
+        },
+        {
+          "id": "ch06-3",
+          "anchor": "interactive-example-3-residual-distribution-and-q-q-behavior",
+          "number": "7.17",
+          "title": "Interactive example 3: residual distribution and Q-Q behavior",
+          "original3d": false,
+          "contextNumber": "7.16",
+          "contextTitle": "Diagnosing normality"
+        }
+      ],
+      "sourceSha256": "0a5f21de08ff8e7e396cdd81d61ac29bbc1e9f5971bf919d3b12e0c57d44fad3"
+    },
+    {
+      "number": 7,
+      "title": "Regularized Linear Regression",
+      "focus": "ridge, LASSO, elastic net, polynomial features",
+      "chapterFile": "chapter-07-regularized-linear-regression.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-07-regularized-linear-regression.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-07-regularized-regression.ipynb",
+      "labFile": "chapter-07-regularized-regression.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch07-1",
+          "anchor": "interactive-example-1-polynomial-overfitting-and-ridge-shrinkage",
+          "number": "8.15",
+          "title": "Interactive example 1: polynomial overfitting and ridge shrinkage",
+          "original3d": false,
+          "contextNumber": "8.14",
+          "contextTitle": "Regularization paths"
+        },
+        {
+          "id": "ch07-2",
+          "anchor": "interactive-example-2-ridge-versus-lasso-geometry",
+          "number": "8.16",
+          "title": "Interactive example 2: ridge versus LASSO geometry",
+          "original3d": false,
+          "contextNumber": "8.14",
+          "contextTitle": "Regularization paths"
+        },
+        {
+          "id": "ch07-3",
+          "anchor": "interactive-example-3-ridge-shrinkage-factors",
+          "number": "8.17",
+          "title": "Interactive example 3: ridge shrinkage factors",
+          "original3d": false,
+          "contextNumber": "8.14",
+          "contextTitle": "Regularization paths"
+        }
+      ],
+      "sourceSha256": "2dffac96d9988dcaa0282a0adc9309da268806d26f3c5d93b5fb483e55b14fd7"
+    },
+    {
+      "number": 8,
+      "title": "Logistic Regression: Linear Classification",
+      "focus": "sigmoid, cross-entropy, linear decision boundary",
+      "chapterFile": "chapter-08-logistic-regression-linear-classification.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-08-logistic-regression-linear-classification.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-08-logistic-regression-scratch.ipynb",
+      "labFile": "chapter-08-logistic-regression-scratch.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch08-1",
+          "anchor": "interactive-example-1-sigmoid-and-threshold",
+          "number": "9.20",
+          "title": "Interactive example 1: sigmoid and threshold",
+          "original3d": false,
+          "contextNumber": "9.19",
+          "contextTitle": "Numerical stability"
+        },
+        {
+          "id": "ch08-2",
+          "anchor": "interactive-example-2-linear-decision-boundary-in-two-dimensions",
+          "number": "9.21",
+          "title": "Interactive example 2: linear decision boundary in two dimensions",
+          "original3d": false,
+          "contextNumber": "9.19",
+          "contextTitle": "Numerical stability"
+        },
+        {
+          "id": "ch08-3",
+          "anchor": "interactive-example-3-cross-entropy-and-gradient-descent",
+          "number": "9.22",
+          "title": "Interactive example 3: cross-entropy and gradient descent",
+          "original3d": false,
+          "contextNumber": "9.19",
+          "contextTitle": "Numerical stability"
+        }
+      ],
+      "sourceSha256": "088123c498ae88cf4f28f663000291a32835d45d4243ae1ccd9b7fd3b4ecd5fc"
+    },
+    {
+      "number": 9,
+      "title": "Softmax Regression and Multiclass Linear Classifiers",
+      "focus": "softmax, one-hot labels, multiclass loss",
+      "chapterFile": "chapter-09-softmax-regression-multiclass-linear-classifiers.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-09-softmax-regression-multiclass-linear-classifiers.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-09-softmax-regression.ipynb",
+      "labFile": "chapter-09-softmax-regression.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch09-1",
+          "anchor": "interactive-example-1-softmax-probabilities-from-three-logits",
+          "number": "10.23",
+          "title": "Interactive example 1: softmax probabilities from three logits",
+          "original3d": false,
+          "contextNumber": "10.22",
+          "contextTitle": "Softmax regression as the final layer of a neural network"
+        },
+        {
+          "id": "ch09-2",
+          "anchor": "interactive-example-2-multiclass-linear-decision-regions",
+          "number": "10.24",
+          "title": "Interactive example 2: multiclass linear decision regions",
+          "original3d": false,
+          "contextNumber": "10.22",
+          "contextTitle": "Softmax regression as the final layer of a neural network"
+        },
+        {
+          "id": "ch09-3",
+          "anchor": "interactive-example-3-cross-entropy-for-one-observation",
+          "number": "10.25",
+          "title": "Interactive example 3: cross-entropy for one observation",
+          "original3d": false,
+          "contextNumber": "10.22",
+          "contextTitle": "Softmax regression as the final layer of a neural network"
+        }
+      ],
+      "sourceSha256": "6f30c929fbbcaa3afcb0714d253a80d15508e6716e832c4a612c55fda2e0b4f9"
+    },
+    {
+      "number": 10,
+      "title": "Generative Linear Classifiers: GDA, LDA, and QDA",
+      "focus": "Bayes rule, Gaussian likelihoods, LDA/QDA",
+      "chapterFile": "chapter-10-generative-linear-classifiers-gda-lda-qda.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-10-generative-linear-classifiers-gda-lda-qda.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-10-lda-qda.ipynb",
+      "labFile": "chapter-10-lda-qda.ipynb",
+      "partId": "linear-methods",
+      "examples": [
+        {
+          "id": "ch10-1",
+          "anchor": "interactive-example-1-prior-likelihood-and-posterior",
+          "number": "11.6",
+          "title": "Interactive example 1: prior, likelihood, and posterior",
+          "original3d": false,
+          "contextNumber": "11.5",
+          "contextTitle": "Bayes’ rule for classification"
+        },
+        {
+          "id": "ch10-2",
+          "anchor": "interactive-example-2-lda-versus-qda-boundaries",
+          "number": "11.13",
+          "title": "Interactive example 2: LDA versus QDA boundaries",
+          "original3d": false,
+          "contextNumber": "11.12",
+          "contextTitle": "Quadratic Discriminant Analysis"
+        },
+        {
+          "id": "ch10-3",
+          "anchor": "interactive-example-3-covariance-geometry-and-mahalanobis-distance",
+          "number": "11.17",
+          "title": "Interactive example 3: covariance geometry and Mahalanobis distance",
+          "original3d": false,
+          "contextNumber": "11.16",
+          "contextTitle": "Bias-variance comparison"
+        }
+      ],
+      "sourceSha256": "a1fcbcbb679a85242cfb8c40103b6ca02bf4015b66c0344b017471c8e880c7d0"
+    },
+    {
+      "number": 11,
+      "title": "Classification Metrics and Model Evaluation",
+      "focus": "confusion matrix, ROC, PR curve, thresholding",
+      "chapterFile": "chapter-11-classification-metrics-model-evaluation.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-11-classification-metrics-model-evaluation.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-11-classification-metrics.ipynb",
+      "labFile": "chapter-11-classification-metrics.ipynb",
+      "partId": "evaluation",
+      "examples": [
+        {
+          "id": "ch11-1",
+          "anchor": "interactive-example-1-threshold-and-confusion-matrix",
+          "number": "12.5",
+          "title": "Interactive example 1: threshold and confusion matrix",
+          "original3d": false,
+          "contextNumber": "12.4",
+          "contextTitle": "The confusion matrix"
+        },
+        {
+          "id": "ch11-2",
+          "anchor": "interactive-example-2-roc-and-precision-recall-curves",
+          "number": "12.17",
+          "title": "Interactive example 2: ROC and precision-recall curves",
+          "original3d": false,
+          "contextNumber": "12.16",
+          "contextTitle": "Precision-recall curves"
+        },
+        {
+          "id": "ch11-3",
+          "anchor": "interactive-example-3-why-accuracy-can-be-misleading",
+          "number": "12.19",
+          "title": "Interactive example 3: why accuracy can be misleading",
+          "original3d": false,
+          "contextNumber": "12.18",
+          "contextTitle": "Imbalanced classification"
+        }
+      ],
+      "sourceSha256": "646c68ae50c504a697804094fc087aacc3d4228996dd4c9ff7d1ae5a27563a37"
+    },
+    {
+      "number": 12,
+      "title": "Gradient Descent, SGD, and Newton's Method",
+      "focus": "optimization, Taylor expansion, SGD, Newton",
+      "chapterFile": "chapter-12-gradient-descent-sgd-newton.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-12-gradient-descent-sgd-newton.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-12-optimization-methods.ipynb",
+      "labFile": "chapter-12-optimization-methods.ipynb",
+      "partId": "evaluation",
+      "examples": [
+        {
+          "id": "ch12-1",
+          "anchor": "interactive-example-1-taylor-approximation-and-local-descent",
+          "number": "13.5",
+          "title": "Interactive example 1: Taylor approximation and local descent",
+          "original3d": false,
+          "contextNumber": "13.4",
+          "contextTitle": "Taylor expansion: the local model of a function"
+        },
+        {
+          "id": "ch12-2",
+          "anchor": "interactive-example-2-conditioning-and-gradient-descent-paths",
+          "number": "13.12",
+          "title": "Interactive example 2: conditioning and gradient descent paths",
+          "original3d": false,
+          "contextNumber": "13.11",
+          "contextTitle": "Conditioning and feature scaling"
+        },
+        {
+          "id": "ch12-3",
+          "anchor": "interactive-example-3-batch-size-and-noisy-descent",
+          "number": "13.17",
+          "title": "Interactive example 3: batch size and noisy descent",
+          "original3d": false,
+          "contextNumber": "13.16",
+          "contextTitle": "Learning-rate schedules"
+        }
+      ],
+      "sourceSha256": "8340375a6e4dc554151a53c17e7fe1473642dc3a11552ce7c7133ce6eda989ac"
+    },
+    {
+      "number": 13,
+      "title": "Resampling, Cross-Validation, and Bias-Variance",
+      "focus": "CV, bootstrap, validation, generalization",
+      "chapterFile": "chapter-13-resampling-cross-validation-bias-variance.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-13-resampling-cross-validation-bias-variance.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-13-cross-validation-bootstrap.ipynb",
+      "labFile": "chapter-13-cross-validation-bootstrap.ipynb",
+      "partId": "evaluation",
+      "examples": [
+        {
+          "id": "ch13-1",
+          "anchor": "interactive-example-1-biasvariance-and-polynomial-degree",
+          "number": "14.8",
+          "title": "Interactive example 1: bias–variance and polynomial degree",
+          "original3d": false,
+          "contextNumber": "14.7",
+          "contextTitle": "Model complexity and the U-shaped test-error curve"
+        },
+        {
+          "id": "ch13-2",
+          "anchor": "interactive-example-2-how-k-fold-cross-validation-rotates-validation-sets",
+          "number": "14.12",
+          "title": "Interactive example 2: how \\(K\\)-fold cross-validation rotates validation sets",
+          "original3d": false,
+          "contextNumber": "14.11",
+          "contextTitle": "Leave-one-out cross-validation"
+        },
+        {
+          "id": "ch13-3",
+          "anchor": "interactive-example-3-bootstrap-distribution-of-the-sample-mean",
+          "number": "14.21",
+          "title": "Interactive example 3: bootstrap distribution of the sample mean",
+          "original3d": false,
+          "contextNumber": "14.20",
+          "contextTitle": "Bootstrap resampling"
+        }
+      ],
+      "sourceSha256": "b5d5a1dccf5b32c038105e900aab859cc8e93c122fc1d94e22ff209e1d274af2"
+    },
+    {
+      "number": 14,
+      "title": "Perceptron and Artificial Neural Networks",
+      "focus": "perceptron, activations, feedforward networks",
+      "chapterFile": "chapter-14-perceptron-artificial-neural-networks.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-14-perceptron-artificial-neural-networks.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-14-ann-scratch.ipynb",
+      "labFile": "chapter-14-ann-scratch.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch14-1",
+          "anchor": "interactive-example-1-perceptron-decision-boundary",
+          "number": "15.5",
+          "title": "Interactive example 1: perceptron decision boundary",
+          "original3d": false,
+          "contextNumber": "15.4",
+          "contextTitle": "The perceptron"
+        },
+        {
+          "id": "ch14-2",
+          "anchor": "interactive-example-2-activation-functions",
+          "number": "15.8",
+          "title": "Interactive example 2: activation functions",
+          "original3d": false,
+          "contextNumber": "15.7",
+          "contextTitle": "Why nonlinear activation functions are necessary"
+        },
+        {
+          "id": "ch14-3",
+          "anchor": "interactive-example-3-one-hidden-layer-network-as-learned-features",
+          "number": "15.14",
+          "title": "Interactive example 3: one-hidden-layer network as learned features",
+          "original3d": false,
+          "contextNumber": "15.13",
+          "contextTitle": "Neural networks for multiclass classification"
+        }
+      ],
+      "sourceSha256": "7ac958180de785a410c3f4745e5e0dbed5c50bb2caf801860ce3fa00655e4bb1"
+    },
+    {
+      "number": 15,
+      "title": "Backpropagation and Automatic Differentiation",
+      "focus": "computational graphs, chain rule, autodiff",
+      "chapterFile": "chapter-15-backpropagation-automatic-differentiation.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-15-backpropagation-automatic-differentiation.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-15-backpropagation.ipynb",
+      "labFile": "chapter-15-backpropagation.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch15-1",
+          "anchor": "interactive-example-1-scalar-computational-graph",
+          "number": "16.7",
+          "title": "Interactive example 1: scalar computational graph",
+          "original3d": false,
+          "contextNumber": "16.6",
+          "contextTitle": "Computational graphs"
+        },
+        {
+          "id": "ch15-2",
+          "anchor": "interactive-example-2-activation-derivatives",
+          "number": "16.14",
+          "title": "Interactive example 2: activation derivatives",
+          "original3d": false,
+          "contextNumber": "16.13",
+          "contextTitle": "Binary sigmoid plus cross-entropy simplification"
+        },
+        {
+          "id": "ch15-3",
+          "anchor": "interactive-example-3-gradient-flow-through-depth",
+          "number": "16.16",
+          "title": "Interactive example 3: gradient flow through depth",
+          "original3d": false,
+          "contextNumber": "16.15",
+          "contextTitle": "Vanishing and exploding gradients"
+        }
+      ],
+      "sourceSha256": "22ce8c3929e80e53f882fff7c47fa38ccac748f6906e65584736b7365be98f06"
+    },
+    {
+      "number": 16,
+      "title": "Convolutional Neural Networks",
+      "focus": "convolution, pooling, CNN image classification",
+      "chapterFile": "chapter-16-convolutional-neural-networks.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-16-convolutional-neural-networks.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-16-cnn-mnist.ipynb",
+      "labFile": "chapter-16-cnn-mnist.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch16-1",
+          "anchor": "interactive-example-1-convolution-filters",
+          "number": "17.8",
+          "title": "Interactive example 1: convolution filters",
+          "original3d": false,
+          "contextNumber": "17.7",
+          "contextTitle": "A small hand calculation"
+        },
+        {
+          "id": "ch16-2",
+          "anchor": "interactive-example-2-convolution-output-size-calculator",
+          "number": "17.11",
+          "title": "Interactive example 2: convolution output-size calculator",
+          "original3d": false,
+          "contextNumber": "17.10",
+          "contextTitle": "Padding and stride"
+        },
+        {
+          "id": "ch16-3",
+          "anchor": "interactive-example-3-cnn-shape-and-parameter-count",
+          "number": "17.18",
+          "title": "Interactive example 3: CNN shape and parameter count",
+          "original3d": false,
+          "contextNumber": "17.17",
+          "contextTitle": "A standard CNN classifier"
+        }
+      ],
+      "sourceSha256": "18288475d5a3fb942f213632ba4e67d8a1b44b6669fff7bc2c88806c91804705"
+    },
+    {
+      "number": 17,
+      "title": "CNN Project Starter and Transfer Learning",
+      "focus": "image folders, augmentation, transfer learning",
+      "chapterFile": "chapter-17-cnn-project-starter-transfer-learning.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-17-cnn-project-starter-transfer-learning.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-17-cnn-transfer-learning.ipynb",
+      "labFile": "chapter-17-cnn-transfer-learning.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch17-1",
+          "anchor": "interactive-example-1-dataset-split-and-leakage",
+          "number": "18.8",
+          "title": "Interactive example 1: dataset split and leakage",
+          "original3d": false,
+          "contextNumber": "18.7",
+          "contextTitle": "Train, validation, and test sets"
+        },
+        {
+          "id": "ch17-2",
+          "anchor": "interactive-example-2-trainable-parameter-count",
+          "number": "18.12",
+          "title": "Interactive example 2: trainable parameter count",
+          "original3d": false,
+          "contextNumber": "18.11",
+          "contextTitle": "Model decomposition for transfer learning"
+        },
+        {
+          "id": "ch17-3",
+          "anchor": "interactive-example-3-fine-tuning-and-overfitting",
+          "number": "18.17",
+          "title": "Interactive example 3: fine-tuning and overfitting",
+          "original3d": false,
+          "contextNumber": "18.16",
+          "contextTitle": "Evaluation for CNN projects"
+        }
+      ],
+      "sourceSha256": "cb2b43f99ce9921fce6731cf18ac73dac94512573a968ab94cf373193aa98b2f"
+    },
+    {
+      "number": 18,
+      "title": "Recurrent Neural Networks, LSTM, GRU, and Sequence Models",
+      "focus": "sequence modeling, BPTT, LSTM, GRU",
+      "chapterFile": "chapter-18-recurrent-neural-networks-lstm-gru-sequence-models.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-18-recurrent-neural-networks-lstm-gru-sequence-models.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-18-rnn-sequence-models.ipynb",
+      "labFile": "chapter-18-rnn-sequence-models.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch18-1",
+          "anchor": "interactive-example-1-hidden-state-recurrence",
+          "number": "19.7",
+          "title": "Interactive example 1: hidden-state recurrence",
+          "original3d": false,
+          "contextNumber": "19.6",
+          "contextTitle": "Vanilla RNN model"
+        },
+        {
+          "id": "ch18-2",
+          "anchor": "interactive-example-2-gradient-products-through-time",
+          "number": "19.11",
+          "title": "Interactive example 2: gradient products through time",
+          "original3d": false,
+          "contextNumber": "19.10",
+          "contextTitle": "Backpropagation through time"
+        },
+        {
+          "id": "ch18-3",
+          "anchor": "interactive-example-3-lstm-cell-memory",
+          "number": "19.14",
+          "title": "Interactive example 3: LSTM cell memory",
+          "original3d": false,
+          "contextNumber": "19.13",
+          "contextTitle": "LSTM: long short-term memory"
+        }
+      ],
+      "sourceSha256": "6fc6988ba826a4e82e62b4269be6bdedd6bbe2904ec9fcce0cbe61564a9b83f0"
+    },
+    {
+      "number": 19,
+      "title": "Transformers, Attention, Foundation Models, and AI-Assisted ML",
+      "focus": "attention, embeddings, transformers, AI workflow",
+      "chapterFile": "chapter-19-transformers-attention-foundation-models-ai-assisted-ml.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-19-transformers-attention-foundation-models-ai-assisted-ml.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-19-transformers-embeddings.ipynb",
+      "labFile": "chapter-19-transformers-embeddings.ipynb",
+      "partId": "modern-ai",
+      "examples": [
+        {
+          "id": "ch19-1",
+          "anchor": "interactive-example-1-attention-weights",
+          "number": "20.7",
+          "title": "Interactive example 1: attention weights",
+          "original3d": false,
+          "contextNumber": "20.6",
+          "contextTitle": "Attention as data-dependent averaging"
+        },
+        {
+          "id": "ch19-2",
+          "anchor": "interactive-example-2-positional-encoding",
+          "number": "20.10",
+          "title": "Interactive example 2: positional encoding",
+          "original3d": false,
+          "contextNumber": "20.9",
+          "contextTitle": "Positional encoding"
+        },
+        {
+          "id": "ch19-3",
+          "anchor": "interactive-example-3-causal-mask",
+          "number": "20.13",
+          "title": "Interactive example 3: causal mask",
+          "original3d": false,
+          "contextNumber": "20.12",
+          "contextTitle": "Transformer decoder block and language modeling"
+        }
+      ],
+      "sourceSha256": "b9f1984c86a087c39b323b7ad2b26aab3a5af0830eb6fb2dea16d3b288166469"
+    },
+    {
+      "number": 20,
+      "title": "Naive Bayes and Text Classification",
+      "focus": "bag of words, Bayes classifier, smoothing",
+      "chapterFile": "chapter-20-naive-bayes-text-classification.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-20-naive-bayes-text-classification.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-20-naive-bayes-text.ipynb",
+      "labFile": "chapter-20-naive-bayes-text.ipynb",
+      "partId": "nonlinear",
+      "examples": [
+        {
+          "id": "ch20-1",
+          "anchor": "interactive-example-1-bag-of-words-vectorization",
+          "number": "21.6",
+          "title": "Interactive example 1: bag-of-words vectorization",
+          "original3d": false,
+          "contextNumber": "21.5",
+          "contextTitle": "Bag-of-words representation"
+        },
+        {
+          "id": "ch20-2",
+          "anchor": "interactive-example-2-laplace-smoothing",
+          "number": "21.13",
+          "title": "Interactive example 2: Laplace smoothing",
+          "original3d": false,
+          "contextNumber": "21.12",
+          "contextTitle": "Laplace smoothing"
+        },
+        {
+          "id": "ch20-3",
+          "anchor": "interactive-example-3-word-evidence-and-classification",
+          "number": "21.15",
+          "title": "Interactive example 3: word evidence and classification",
+          "original3d": false,
+          "contextNumber": "21.14",
+          "contextTitle": "Binary classification log-odds form"
+        }
+      ],
+      "sourceSha256": "36caa46b4f8a9a54304b7b7cc84435a52b73da85d3b36a92ddc4514cb3fe44ed"
+    },
+    {
+      "number": 21,
+      "title": "k-Nearest Neighbors",
+      "focus": "distance metrics, local prediction, curse of dimensionality",
+      "chapterFile": "chapter-21-k-nearest-neighbors.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-21-k-nearest-neighbors.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-21-knn.ipynb",
+      "labFile": "chapter-21-knn.ipynb",
+      "partId": "nonlinear",
+      "examples": [
+        {
+          "id": "ch21-1",
+          "anchor": "interactive-example-1-k-nn-decision-boundaries",
+          "number": "22.10",
+          "title": "Interactive example 1: \\(k\\)-NN decision boundaries",
+          "original3d": false,
+          "contextNumber": "22.9",
+          "contextTitle": "Geometry: decision regions and Voronoi cells"
+        },
+        {
+          "id": "ch21-2",
+          "anchor": "interactive-example-2-regression-smoothing",
+          "number": "22.12",
+          "title": "Interactive example 2: regression smoothing",
+          "original3d": false,
+          "contextNumber": "22.11",
+          "contextTitle": "Bias–variance behavior of \\(k\\)"
+        },
+        {
+          "id": "ch21-3",
+          "anchor": "interactive-example-3-curse-of-dimensionality",
+          "number": "22.17",
+          "title": "Interactive example 3: curse of dimensionality",
+          "original3d": false,
+          "contextNumber": "22.16",
+          "contextTitle": "Curse of dimensionality"
+        }
+      ],
+      "sourceSha256": "b29437775032a10600bfdc3bd5233c75ede2f420389f16d72f71054f2bf7a58a"
+    },
+    {
+      "number": 22,
+      "title": "Tree Methods, Random Forests, and Boosting",
+      "focus": "trees, bagging, random forests, boosting",
+      "chapterFile": "chapter-22-tree-methods-random-forests-boosting.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-22-tree-methods-random-forests-boosting.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-22-trees-forests-boosting.ipynb",
+      "labFile": "chapter-22-trees-forests-boosting.ipynb",
+      "partId": "nonlinear",
+      "examples": [
+        {
+          "id": "ch22-1",
+          "anchor": "interactive-example-1-a-regression-tree-split",
+          "number": "23.6",
+          "title": "Interactive example 1: a regression-tree split",
+          "original3d": false,
+          "contextNumber": "23.5",
+          "contextTitle": "Recursive binary splitting"
+        },
+        {
+          "id": "ch22-2",
+          "anchor": "interactive-example-2-impurity-curves",
+          "number": "23.10",
+          "title": "Interactive example 2: impurity curves",
+          "original3d": false,
+          "contextNumber": "23.9",
+          "contextTitle": "Impurity measures"
+        },
+        {
+          "id": "ch22-3",
+          "anchor": "interactive-example-3-averaging-noisy-trees",
+          "number": "23.19",
+          "title": "Interactive example 3: averaging noisy trees",
+          "original3d": false,
+          "contextNumber": "23.18",
+          "contextTitle": "Bootstrap aggregation: bagging"
+        }
+      ],
+      "sourceSha256": "bb9433b75b54eabee04b8e6a42b97988781a7ae5bb9f95e1493f2af4c8d06bb6"
+    },
+    {
+      "number": 23,
+      "title": "Support Vector Machines and Kernel Methods",
+      "focus": "margins, hinge loss, kernels, KKT",
+      "chapterFile": "chapter-23-support-vector-machines-kernel-methods.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-23-support-vector-machines-kernel-methods.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-23-svm-kernels.ipynb",
+      "labFile": "chapter-23-svm-kernels.ipynb",
+      "partId": "nonlinear",
+      "examples": [
+        {
+          "id": "ch23-1",
+          "anchor": "interactive-example-1-hyperplane-margin-and-support-vectors",
+          "number": "24.9",
+          "title": "Interactive example 1: hyperplane, margin, and support vectors",
+          "original3d": false,
+          "contextNumber": "24.8",
+          "contextTitle": "The margin strip"
+        },
+        {
+          "id": "ch23-2",
+          "anchor": "interactive-example-2-hinge-loss",
+          "number": "24.15",
+          "title": "Interactive example 2: hinge loss",
+          "original3d": false,
+          "contextNumber": "24.14",
+          "contextTitle": "Hinge-loss formulation"
+        },
+        {
+          "id": "ch23-3",
+          "anchor": "interactive-example-3-rbf-kernel-locality",
+          "number": "24.21",
+          "title": "Interactive example 3: RBF kernel locality",
+          "original3d": true,
+          "contextNumber": "24.20",
+          "contextTitle": "Common kernels"
+        }
+      ],
+      "sourceSha256": "fe795c660368871e9b6db5c24e8a6510411492c6b5ddf205409188b8e6e054d4"
+    },
+    {
+      "number": 24,
+      "title": "PCA and Dimension Reduction",
+      "focus": "PCA, SVD, variance maximization, reconstruction",
+      "chapterFile": "chapter-24-pca-dimension-reduction.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-24-pca-dimension-reduction.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-24-pca.ipynb",
+      "labFile": "chapter-24-pca.ipynb",
+      "partId": "unsupervised",
+      "examples": [
+        {
+          "id": "ch24-1",
+          "anchor": "interactive-example-1-rotating-a-two-dimensional-data-cloud",
+          "number": "25.10",
+          "title": "Interactive example 1: rotating a two-dimensional data cloud",
+          "original3d": false,
+          "contextNumber": "25.9",
+          "contextTitle": "Explained variance"
+        },
+        {
+          "id": "ch24-2",
+          "anchor": "interactive-example-2-explained-variance-and-reconstruction-error",
+          "number": "25.13",
+          "title": "Interactive example 2: explained variance and reconstruction error",
+          "original3d": false,
+          "contextNumber": "25.12",
+          "contextTitle": "PCA as best low-rank approximation"
+        },
+        {
+          "id": "ch24-3",
+          "anchor": "interactive-example-3-image-style-compression",
+          "number": "25.18",
+          "title": "Interactive example 3: image-style compression",
+          "original3d": false,
+          "contextNumber": "25.17",
+          "contextTitle": "PCA for denoising and compression"
+        }
+      ],
+      "sourceSha256": "5c995966b65dd9102c5234e90ef6b3643c8b9c78f96c4adde6973bc9011555a3"
+    },
+    {
+      "number": 25,
+      "title": "Clustering",
+      "focus": "k-means, hierarchical clustering, DBSCAN",
+      "chapterFile": "chapter-25-clustering.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-25-clustering.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-25-clustering.ipynb",
+      "labFile": "chapter-25-clustering.ipynb",
+      "partId": "unsupervised",
+      "examples": [
+        {
+          "id": "ch25-1",
+          "anchor": "interactive-example-1-k-means-and-the-choice-of-k",
+          "number": "26.8",
+          "title": "Interactive example 1: \\(K\\)-means and the choice of \\(K\\)",
+          "original3d": false,
+          "contextNumber": "26.7",
+          "contextTitle": "Lloyd’s algorithm"
+        },
+        {
+          "id": "ch25-2",
+          "anchor": "interactive-example-2-elbow-curve-and-silhouette-score",
+          "number": "26.10",
+          "title": "Interactive example 2: elbow curve and silhouette score",
+          "original3d": false,
+          "contextNumber": "26.9",
+          "contextTitle": "Choosing the number of clusters"
+        },
+        {
+          "id": "ch25-3",
+          "anchor": "interactive-example-3-density-and-dbscan-intuition",
+          "number": "26.20",
+          "title": "Interactive example 3: density and DBSCAN intuition",
+          "original3d": false,
+          "contextNumber": "26.19",
+          "contextTitle": "Density-based clustering"
+        }
+      ],
+      "sourceSha256": "ab1e82ec1f550f39063ddedb4ecb28bea5b819b4719be783ae00d71fdd26dfc6"
+    },
+    {
+      "number": 26,
+      "title": "Gaussian Mixture Models and EM",
+      "focus": "latent variables, GMMs, EM algorithm",
+      "chapterFile": "chapter-26-gaussian-mixture-models-em.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-26-gaussian-mixture-models-em.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-26-gmm-em.ipynb",
+      "labFile": "chapter-26-gmm-em.ipynb",
+      "partId": "unsupervised",
+      "examples": [
+        {
+          "id": "ch26-1",
+          "anchor": "interactive-example-1-one-dimensional-gaussian-mixtures",
+          "number": "27.6.1",
+          "title": "Interactive example 1: one-dimensional Gaussian mixtures",
+          "original3d": false,
+          "contextNumber": "27.6",
+          "contextTitle": "The Gaussian mixture density"
+        },
+        {
+          "id": "ch26-2",
+          "anchor": "interactive-example-2-responsibility-surface",
+          "number": "27.7.1",
+          "title": "Interactive example 2: responsibility surface",
+          "original3d": false,
+          "contextNumber": "27.7",
+          "contextTitle": "Posterior responsibilities"
+        },
+        {
+          "id": "ch26-3",
+          "anchor": "interactive-example-3-em-iterations-in-two-dimensions",
+          "number": "27.12.1",
+          "title": "Interactive example 3: EM iterations in two dimensions",
+          "original3d": false,
+          "contextNumber": "27.12",
+          "contextTitle": "Algorithm summary"
+        }
+      ],
+      "sourceSha256": "abb44f5329bf29f4987f08d14d27e2ee16abbe6cdf0899756e841b3a05fcd8ad"
+    },
+    {
+      "number": 27,
+      "title": "Spectral Clustering and Graph-Based Learning",
+      "focus": "similarity graphs, graph Laplacian, eigenvectors",
+      "chapterFile": "chapter-27-spectral-clustering-graph-based-learning.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-27-spectral-clustering-graph-based-learning.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-27-spectral-clustering.ipynb",
+      "labFile": "chapter-27-spectral-clustering.ipynb",
+      "partId": "unsupervised",
+      "examples": [
+        {
+          "id": "ch27-1",
+          "anchor": "interactive-example-1-building-a-similarity-graph",
+          "number": "28.5",
+          "title": "Interactive example 1: building a similarity graph",
+          "original3d": false,
+          "contextNumber": "28.4",
+          "contextTitle": "From data to a graph"
+        },
+        {
+          "id": "ch27-2",
+          "anchor": "interactive-example-2-weak-bridge-and-the-fiedler-vector",
+          "number": "28.12",
+          "title": "Interactive example 2: weak bridge and the Fiedler vector",
+          "original3d": false,
+          "contextNumber": "28.11",
+          "contextTitle": "Why eigenvectors appear"
+        },
+        {
+          "id": "ch27-3",
+          "anchor": "interactive-example-3-spectral-embedding-intuition",
+          "number": "28.16",
+          "title": "Interactive example 3: spectral embedding intuition",
+          "original3d": false,
+          "contextNumber": "28.15",
+          "contextTitle": "Normalized spectral clustering algorithm"
+        }
+      ],
+      "sourceSha256": "d96cd69ecb73973827152d9d56c5c427794dd36ffdb4c6455b29cbf77ef3fac6"
+    },
+    {
+      "number": 28,
+      "title": "PAC Learning, VC Dimension, No Free Lunch, and Final Project Communication",
+      "focus": "generalization theory, project communication, portfolio",
+      "chapterFile": "chapter-28-pac-vc-no-free-lunch-final-project-communication.qmd",
+      "chapterUrl": "https://github.com/wanghemath/Book-MachineLearning1/blob/main/chapters/chapter-28-pac-vc-no-free-lunch-final-project-communication.qmd",
+      "labUrl": "https://colab.research.google.com/github/wanghemath/Book-MachineLearning1/blob/main/labs/chapter-28-final-project-portfolio.ipynb",
+      "labFile": "chapter-28-final-project-portfolio.ipynb",
+      "partId": "theory-project",
+      "examples": [
+        {
+          "id": "ch28-1",
+          "anchor": "interactive-example-1-sample-size-and-finite-class-pac-bounds",
+          "number": "29.7",
+          "title": "Interactive example 1: sample size and finite-class PAC bounds",
+          "original3d": false,
+          "contextNumber": "29.6",
+          "contextTitle": "A finite hypothesis class bound"
+        },
+        {
+          "id": "ch28-2",
+          "anchor": "interactive-example-2-thresholds-intervals-and-shattering-on-a-line",
+          "number": "29.12",
+          "title": "Interactive example 2: thresholds, intervals, and shattering on a line",
+          "original3d": false,
+          "contextNumber": "29.11",
+          "contextTitle": "VC dimension"
+        },
+        {
+          "id": "ch28-3",
+          "anchor": "interactive-example-3-model-comparison-and-project-risk-dashboard",
+          "number": "29.16",
+          "title": "Interactive example 3: model comparison and project risk dashboard",
+          "original3d": false,
+          "contextNumber": "29.15",
+          "contextTitle": "No Free Lunch"
+        }
+      ],
+      "sourceSha256": "cf8f547e3af6c586a49fd209473d8aa4fe2fdbfecfbb51307c78deed9f4e479d"
+    }
+  ]
+}

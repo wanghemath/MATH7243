@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: fine-tuning and overfitting</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch17-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-fine-tuning-and-overfitting" id="interactive-example-3-fine-tuning-and-overfitting"> Interactive example 3: fine-tuning and overfitting</h2>
+<p>This demo shows stylized learning curves for three choices: training only the head, fine-tuning carefully, and fine-tuning too aggressively.</p>
+<div id="ch17-finetune-demo" class="ml-interactive interactive-block" style="border:1px solid #ddd; border-radius:10px; padding:1rem; margin:1rem 0;">
+<label for="ch17-finetune-slider"><strong>Fine-tuning aggressiveness</strong>: </label> <input id="ch17-finetune-slider" type="range" min="0" max="1" step="0.05" value="0.45" style="width:280px;"> <span id="ch17-finetune-value">0.45</span>
+<div id="ch17-finetune-plot" style="height:400px;">
+
+</div>
+</div>
+<script>
+(function(){
+  function draw(){
+    if(typeof Plotly === 'undefined') { setTimeout(draw, 100); return; }
+    const a = parseFloat(document.getElementById('ch17-finetune-slider').value);
+    document.getElementById('ch17-finetune-value').textContent = a.toFixed(2);
+    const epochs = Array.from({length:40}, (_,i)=>i+1);
+    const trainLoss = epochs.map(e => 1.25*Math.exp(-e/(8-3*a)) + 0.12 - 0.05*a);
+    const valLoss = epochs.map(e => {
+      const base = 1.10*Math.exp(-e/9) + 0.20;
+      const overfit = Math.max(0,e-16)*(a*a)*0.018;
+      const benefit = -0.18*a*(1-Math.exp(-e/8));
+      return base + overfit + benefit;
+    });
+    const gap = epochs.map((e,i)=>Math.max(0,valLoss[i]-trainLoss[i]));
+    const data = [
+      {x:epochs, y:trainLoss, mode:'lines+markers', name:'training loss'},
+      {x:epochs, y:valLoss, mode:'lines+markers', name:'validation loss'},
+      {x:epochs, y:gap, mode:'lines', name:'generalization gap'}
+    ];
+    const layout = {
+      title:'Fine-tuning can help, but aggressive fine-tuning may overfit',
+      xaxis:{title:'epoch'},
+      yaxis:{title:'loss', range:[0,1.25]},
+      margin:{t:45,l:55,r:20,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('ch17-finetune-plot', data, layout, {responsive:true});
+  }
+  const slider = document.getElementById('ch17-finetune-slider');
+  if(slider) slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

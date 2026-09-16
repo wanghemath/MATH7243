@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: convolution filters</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch16-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-convolution-filters" id="interactive-example-1-convolution-filters"> Interactive example 1: convolution filters</h2>
+<p>The following interactive example applies several common <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span> filters to a toy grayscale image. The goal is to see that a kernel is a local pattern detector.</p>
+<div class="ml-interactive">
+<div id="cnn-filter-original" style="width:100%;height:330px;">
+
+</div>
+<div id="cnn-filter-output" style="width:100%;height:330px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Filter: <select id="cnn-filter-select"> <option value="identity">Identity</option> <option value="blur">Mean blur</option> <option value="vertical">Vertical edge</option> <option value="horizontal">Horizontal edge</option> <option value="laplacian">Laplacian edge</option> <option value="sharpen">Sharpen</option> </select> </label> <label>Input contrast: <span id="cnn-contrast-value">1.00</span> <input id="cnn-contrast-slider" type="range" min="0.2" max="2.5" step="0.05" value="1.0"> </label></p>
+</div>
+<div id="cnn-filter-kernel" style="font-family:monospace;margin-top:0.75rem;">
+
+</div>
+<script>
+(function(){
+  const base = [
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,1,1,0,0,0],
+    [0,0,0,0,0,0,1,1,1,0,0,0],
+    [0,0,0,0,0,1,1,0,1,0,0,0],
+    [0,0,0,0,1,1,0,0,1,0,0,0],
+    [0,0,0,1,1,0,0,0,1,0,0,0],
+    [0,0,1,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,0,0,0,0,1,0,0,0],
+    [0,0,0,0,0,0,0,0,1,0,0,0],
+    [0,0,0,0,0,0,0,0,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+  ];
+  const kernels = {
+    identity: [[0,0,0],[0,1,0],[0,0,0]],
+    blur: [[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]],
+    vertical: [[-1,0,1],[-1,0,1],[-1,0,1]],
+    horizontal: [[-1,-1,-1],[0,0,0],[1,1,1]],
+    laplacian: [[0,-1,0],[-1,4,-1],[0,-1,0]],
+    sharpen: [[0,-1,0],[-1,5,-1],[0,-1,0]]
+  };
+  function clamp(x){ return Math.max(0, Math.min(1, x)); }
+  function pad(A){
+    const H=A.length, W=A[0].length;
+    const B=[];
+    for(let i=0;i<H+2;i++){
+      const row=[];
+      for(let j=0;j<W+2;j++){
+        if(i===0 || j===0 || i===H+1 || j===W+1) row.push(0);
+        else row.push(A[i-1][j-1]);
+      }
+      B.push(row);
+    }
+    return B;
+  }
+  function correlateSame(A,K){
+    const P=pad(A), H=A.length, W=A[0].length, out=[];
+    for(let i=0;i<H;i++){
+      const row=[];
+      for(let j=0;j<W;j++){
+        let s=0;
+        for(let a=0;a<3;a++) for(let b=0;b<3;b++) s += K[a][b]*P[i+a][j+b];
+        row.push(s);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const filter = document.getElementById('cnn-filter-select').value;
+    const contrast = Number(document.getElementById('cnn-contrast-slider').value);
+    document.getElementById('cnn-contrast-value').textContent = contrast.toFixed(2);
+    const X = base.map(row => row.map(v => clamp(contrast*v)));
+    const K = kernels[filter];
+    const Y = correlateSame(X,K);
+    const flat = Y.flat();
+    const maxAbs = Math.max(1e-9, ...flat.map(v=>Math.abs(v)));
+    const Yscaled = Y.map(row => row.map(v => v/maxAbs));
+    Plotly.react('cnn-filter-original', [{z:X, type:'heatmap', colorscale:'Greys', showscale:true}], {
+      title:'Input image matrix', xaxis:{visible:false}, yaxis:{visible:false, autorange:'reversed'}, margin:{t:40,l:20,r:20,b:20}
+    }, {responsive:true});
+    Plotly.react('cnn-filter-output', [{z:Yscaled, type:'heatmap', colorscale:'RdBu', zmin:-1, zmax:1, showscale:true}], {
+      title:'Filtered feature map, rescaled to [-1,1]', xaxis:{visible:false}, yaxis:{visible:false, autorange:'reversed'}, margin:{t:40,l:20,r:20,b:20}
+    }, {responsive:true});
+    document.getElementById('cnn-filter-kernel').textContent =
+      'Kernel = [' + K.map(row => '[' + row.map(v => Number(v).toFixed(2)).join(', ') + ']').join(', ') + ']';
+  }
+  document.getElementById('cnn-filter-select').addEventListener('change', update);
+  document.getElementById('cnn-contrast-slider').addEventListener('input', update);
+  update();
+})();
+</script>
+</div>
+<p>The vertical and horizontal edge filters respond to changes in different directions. A learned CNN filter behaves similarly, except that the entries of the kernel are learned from data rather than chosen by hand.</p>
+</main></body></html>

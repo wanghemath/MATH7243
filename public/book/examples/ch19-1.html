@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: attention weights</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch19-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-attention-weights" id="interactive-example-1-attention-weights"> Interactive example 1: attention weights</h2>
+<p>This demonstration shows how a query vector selects among key vectors. The attention weights are softmax-normalized similarities. The temperature controls how sharp the distribution is.</p>
+<div class="ml-interactive">
+<div id="attention-weight-demo" style="width:100%;max-width:950px;height:470px;">
+
+</div>
+<div style="max-width:950px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Query angle: <span id="attn-angle-val">30</span> degrees<br> <input id="attn-angle-slider" type="range" min="0" max="360" step="5" value="30" style="width:100%;"> </label> <label>Temperature: <span id="attn-temp-val">1.00</span><br> <input id="attn-temp-slider" type="range" min="0.20" max="3.00" step="0.05" value="1.00" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  const labels=['bank','river','loan','boat','rate','shore'];
+  const keyAngles=[20,75,155,230,315,280].map(a=>a*Math.PI/180);
+  const keyX=keyAngles.map(Math.cos);
+  const keyY=keyAngles.map(Math.sin);
+  function softmax(arr){
+    const m=Math.max(...arr);
+    const e=arr.map(v=>Math.exp(v-m));
+    const s=e.reduce((a,b)=>a+b,0);
+    return e.map(v=>v/s);
+  }
+  function draw(){
+    const angleDeg=parseFloat(document.getElementById('attn-angle-slider').value);
+    const temp=parseFloat(document.getElementById('attn-temp-slider').value);
+    document.getElementById('attn-angle-val').textContent=angleDeg.toFixed(0);
+    document.getElementById('attn-temp-val').textContent=temp.toFixed(2);
+    const a=angleDeg*Math.PI/180;
+    const qx=Math.cos(a), qy=Math.sin(a);
+    const scores=keyX.map((kx,i)=>(qx*kx+qy*keyY[i])/temp);
+    const weights=softmax(scores);
+    const traces=[
+      {x:keyX,y:keyY,mode:'markers+text',text:labels,textposition:'top center',name:'keys',marker:{size:14}},
+      {x:[0,qx],y:[0,qy],mode:'lines+markers',name:'query',line:{width:4}},
+      {x:labels,y:weights,type:'bar',name:'attention weights',xaxis:'x2',yaxis:'y2'}
+    ];
+    const layout={
+      title:'Attention weights from query-key similarity',
+      grid:{rows:1,columns:2,pattern:'independent'},
+      xaxis:{title:'key/query coordinate 1',range:[-1.25,1.25],scaleanchor:'y'},
+      yaxis:{title:'key/query coordinate 2',range:[-1.25,1.25]},
+      xaxis2:{title:'token'},
+      yaxis2:{title:'weight',range:[0,1]},
+      margin:{l:50,r:20,t:55,b:55},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('attention-weight-demo',traces,layout,{responsive:true});
+  }
+  document.getElementById('attn-angle-slider').addEventListener('input',draw);
+  document.getElementById('attn-temp-slider').addEventListener('input',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

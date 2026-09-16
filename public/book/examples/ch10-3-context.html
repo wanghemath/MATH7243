@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script defer src="../bridge.js"></script><title>Book context: Interactive example 3: covariance geometry and Mahalanobis distance</title></head><body data-example="ch10-3-context"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="bias-variance-comparison" id="bias-variance-comparison"> Bias-variance comparison</h2>
+<p>The choice among logistic regression, LDA, and QDA is partly a bias-variance choice.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 25%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Boundary</th>
+<th>Main assumption</th>
+<th>Strength</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Logistic regression</td>
+<td style="text-align: right;">linear</td>
+<td>log odds are linear</td>
+<td>robust conditional model</td>
+<td>needs numerical optimization</td>
+</tr>
+<tr class="even">
+<td>LDA</td>
+<td style="text-align: right;">linear</td>
+<td>Gaussian classes with common covariance</td>
+<td>stable for small data</td>
+<td>can be biased if covariances differ</td>
+</tr>
+<tr class="odd">
+<td>QDA</td>
+<td style="text-align: right;">quadratic</td>
+<td>Gaussian classes with separate covariances</td>
+<td>flexible boundary</td>
+<td>high variance when data are small</td>
+</tr>
+</tbody>
+</table>
+<p>A practical rule:</p>
+<ul>
+<li>use <strong>LDA</strong> when the classes have roughly similar covariance structure;</li>
+<li>use <strong>QDA</strong> when class spreads and orientations differ and each class has enough data;</li>
+<li>use <strong>logistic regression</strong> as a robust linear baseline;</li>
+<li>compare them by validation or cross-validation.</li>
+</ul>
+</main></body></html>

@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: multiclass linear decision regions</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch09-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-multiclass-linear-decision-regions" id="interactive-example-2-multiclass-linear-decision-regions"> Interactive example 2: multiclass linear decision regions</h2>
+<p>The following example shows a two-dimensional, three-class softmax classifier. Each class has a linear score. The predicted region is the class with the largest score.</p>
+<div id="ch09-boundary-controls" class="interactive-panel" style="border:1px solid rgba(36,99,235,.22);border-radius:.9rem;padding:1rem;margin:1rem 0;">
+<p><label for="ch09-shift">Class 2 horizontal shift: <span id="ch09-shift-value">0.0</span></label> <input id="ch09-shift" type="range" min="-2.5" max="2.5" step="0.1" value="0.0" style="width:100%;"> <label for="ch09-temp">Boundary sharpness / temperature: <span id="ch09-temp-value">1.0</span></label> <input id="ch09-temp" type="range" min="0.4" max="3.0" step="0.1" value="1.0" style="width:100%;"></p>
+</div>
+<div id="ch09-boundary-plot" style="width:100%;height:580px;">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const plot = document.getElementById("ch09-boundary-plot");
+    const shiftSlider = document.getElementById("ch09-shift");
+    const tempSlider = document.getElementById("ch09-temp");
+    const shiftValue = document.getElementById("ch09-shift-value");
+    const tempValue = document.getElementById("ch09-temp-value");
+    if(!plot || !window.Plotly){ if(plot){ plot.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; } return; }
+
+    const gx = [], gy = [];
+    for(let v=-4; v<=4.001; v+=0.12){ gx.push(v); gy.push(v); }
+    const C0 = [[-2.7,-1.4],[-2.2,-0.7],[-1.6,-1.2],[-2.5,-2.1],[-1.4,-2.0],[-3.0,-0.9],[-1.8,-0.4]];
+    const C1 = [[2.2,-1.2],[2.8,-1.8],[1.5,-1.5],[2.5,-0.4],[3.0,-0.8],[1.6,-0.3],[2.0,-2.2]];
+    const C2 = [[-0.5,2.0],[0.3,2.7],[1.0,1.8],[-1.0,2.6],[0.0,1.3],[1.3,2.4],[-1.2,1.7]];
+
+    function softmax(z){
+      const m = Math.max(...z);
+      const e = z.map(v => Math.exp(v-m));
+      const s = e.reduce((a,b)=>a+b,0);
+      return e.map(v => v/s);
+    }
+    function draw(){
+      const shift = parseFloat(shiftSlider.value);
+      const temp = parseFloat(tempSlider.value);
+      shiftValue.textContent = shift.toFixed(1);
+      tempValue.textContent = temp.toFixed(1);
+      const region = [];
+      const maxprob = [];
+      for(let j=0; j<gy.length; j++){
+        const rrow = [];
+        const prow = [];
+        for(let i=0; i<gx.length; i++){
+          const x = gx[i], y = gy[j];
+          const z0 = (-1.2*x -0.7*y -0.8)/temp;
+          const z1 = (1.2*(x-shift) -0.6*y -0.8)/temp;
+          const z2 = (0.05*x +1.35*y -1.0)/temp;
+          const p = softmax([z0,z1,z2]);
+          let cls = 0;
+          if(p[1] > p[cls]) cls = 1;
+          if(p[2] > p[cls]) cls = 2;
+          rrow.push(cls);
+          prow.push(Math.max(...p));
+        }
+        region.push(rrow);
+        maxprob.push(prow);
+      }
+      Plotly.react(plot, [
+        {x:gx, y:gy, z:region, type:"heatmap", name:"predicted class", showscale:false, opacity:0.35},
+        {x:gx, y:gy, z:maxprob, type:"contour", name:"max probability", contours:{start:0.4,end:0.95,size:0.1}, showscale:true, colorbar:{title:"confidence"}},
+        {x:C0.map(v=>v[0]), y:C0.map(v=>v[1]), mode:"markers", type:"scatter", name:"class 1 data", marker:{size:11, symbol:"circle"}},
+        {x:C1.map(v=>v[0]), y:C1.map(v=>v[1]), mode:"markers", type:"scatter", name:"class 2 data", marker:{size:11, symbol:"diamond"}},
+        {x:C2.map(v=>v[0]), y:C2.map(v=>v[1]), mode:"markers", type:"scatter", name:"class 3 data", marker:{size:11, symbol:"triangle-up"}}
+      ], {
+        title:"Three-class linear decision regions",
+        xaxis:{title:"x₁", range:[-4,4]},
+        yaxis:{title:"x₂", range:[-4,4]},
+        margin:{t:55,l:55,r:20,b:55},
+        legend:{orientation:"h"}
+      }, {responsive:true});
+    }
+    [shiftSlider,tempSlider].forEach(s => s.addEventListener("input", draw));
+    draw();
+  });
+})();
+</script>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The temperature changes how concentrated the probabilities are. It does not change the argmax regions if all logits are divided by the same positive temperature, but it changes confidence.</p>
+</div>
+</div>
+</main></body></html>

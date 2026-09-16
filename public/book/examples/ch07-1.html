@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: polynomial overfitting and ridge shrinkage</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch07-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-polynomial-overfitting-and-ridge-shrinkage" id="interactive-example-1-polynomial-overfitting-and-ridge-shrinkage"> Interactive example 1: polynomial overfitting and ridge shrinkage</h2>
+<p>The following interactive block uses Plotly from the global book header. It does <strong>not</strong> load Plotly.js again. Change the polynomial degree and ridge penalty to see how regularization controls oscillation.</p>
+<div id="ch07-poly-controls" class="interactive-panel">
+<p><label for="ch07-degree">Polynomial degree: <span id="ch07-degree-value">9</span></label> <input id="ch07-degree" type="range" min="1" max="15" step="1" value="9"> <label for="ch07-loglambda">log10(lambda): <span id="ch07-loglambda-value">-2</span></label> <input id="ch07-loglambda" type="range" min="-6" max="3" step="0.25" value="-2"></p>
+</div>
+<div id="ch07-poly-plot" style="height:520px;">
+
+</div>
+<script>
+(function(){
+  function linspace(a,b,n){
+    const out=[];
+    for(let i=0;i<n;i++){ out.push(a+(b-a)*i/(n-1)); }
+    return out;
+  }
+  function trueFunction(x){ return Math.sin(2.5*x)+0.25*Math.cos(7*x); }
+  function makeData(){
+    const xs=[-2.80,-2.45,-2.15,-1.85,-1.52,-1.20,-0.95,-0.70,-0.42,-0.12,0.16,0.48,0.78,1.08,1.42,1.75,2.05,2.36,2.66,2.90];
+    const noise=[0.14,-0.22,0.08,0.28,-0.18,0.11,-0.24,0.05,0.20,-0.10,0.18,-0.05,-0.20,0.07,0.24,-0.16,0.12,-0.26,0.10,0.18];
+    const ys=xs.map((x,i)=>trueFunction(x)+noise[i]);
+    return {xs,ys};
+  }
+  function design(xs, degree){
+    return xs.map(x=>{
+      const row=[];
+      for(let j=0;j<=degree;j++){ row.push(Math.pow(x,j)); }
+      return row;
+    });
+  }
+  function transpose(A){ return A[0].map((_,j)=>A.map(row=>row[j])); }
+  function matmul(A,B){
+    const n=A.length, m=B[0].length, k=B.length;
+    const C=Array.from({length:n},()=>Array(m).fill(0));
+    for(let i=0;i<n;i++){
+      for(let j=0;j<m;j++){
+        let s=0;
+        for(let l=0;l<k;l++){ s+=A[i][l]*B[l][j]; }
+        C[i][j]=s;
+      }
+    }
+    return C;
+  }
+  function matvec(A,v){ return A.map(row=>row.reduce((s,a,j)=>s+a*v[j],0)); }
+  function solve(A,b){
+    const n=A.length;
+    const M=A.map((row,i)=>row.concat([b[i]]));
+    for(let col=0; col<n; col++){
+      let pivot=col;
+      for(let r=col+1;r<n;r++){ if(Math.abs(M[r][col])>Math.abs(M[pivot][col])) pivot=r; }
+      const tmp=M[col]; M[col]=M[pivot]; M[pivot]=tmp;
+      const pv=M[col][col] || 1e-12;
+      for(let c=col;c<=n;c++){ M[col][c]/=pv; }
+      for(let r=0;r<n;r++){
+        if(r===col) continue;
+        const factor=M[r][col];
+        for(let c=col;c<=n;c++){ M[r][c]-=factor*M[col][c]; }
+      }
+    }
+    return M.map(row=>row[n]);
+  }
+  function ridgeFit(xs,ys,degree,lambda){
+    const X=design(xs,degree), Xt=transpose(X);
+    const XtX=matmul(Xt,X);
+    const Xty=matvec(Xt,ys);
+    for(let j=1;j<XtX.length;j++){ XtX[j][j]+=lambda; }
+    XtX[0][0]+=1e-10;
+    return solve(XtX,Xty);
+  }
+  function predict(xs,theta){
+    return xs.map(x=>theta.reduce((s,t,j)=>s+t*Math.pow(x,j),0));
+  }
+  function update(){
+    const degree=parseInt(document.getElementById('ch07-degree').value);
+    const loglambda=parseFloat(document.getElementById('ch07-loglambda').value);
+    const lambda=Math.pow(10,loglambda);
+    document.getElementById('ch07-degree-value').textContent=degree;
+    document.getElementById('ch07-loglambda-value').textContent=loglambda.toFixed(2);
+    const data=makeData();
+    const grid=linspace(-3,3,250);
+    const theta=ridgeFit(data.xs,data.ys,degree,lambda);
+    const yhat=predict(grid,theta);
+    const ytrue=grid.map(trueFunction);
+    const trainPred=predict(data.xs,theta);
+    const mse=trainPred.reduce((s,v,i)=>s+Math.pow(v-data.ys[i],2),0)/data.xs.length;
+    const norm=Math.sqrt(theta.slice(1).reduce((s,t)=>s+t*t,0));
+    const traces=[
+      {x:data.xs,y:data.ys,mode:'markers',name:'training data',marker:{size:9}},
+      {x:grid,y:ytrue,mode:'lines',name:'true signal',line:{dash:'dot'}},
+      {x:grid,y:yhat,mode:'lines',name:'ridge polynomial fit'}
+    ];
+    const layout={
+      title:'Polynomial regression with ridge penalty: MSE='+mse.toFixed(3)+', coefficient norm='+norm.toFixed(2),
+      xaxis:{title:'x'},
+      yaxis:{title:'y'},
+      margin:{t:60,r:20,b:60,l:60},
+      legend:{orientation:'h'}
+    };
+    if(window.Plotly){ Plotly.react('ch07-poly-plot',traces,layout,{responsive:true}); }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    const a=document.getElementById('ch07-degree');
+    const b=document.getElementById('ch07-loglambda');
+    if(a && b){ a.addEventListener('input',update); b.addEventListener('input',update); update(); }
+  });
+})();
+</script>
+<section id="what-to-notice" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-notice"> What to notice</h3>
+<p>When the polynomial degree is large and <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span> is very small, the model can wiggle sharply. Increasing <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span> reduces coefficient size and makes the fit smoother. The training MSE may increase, but the test error can decrease.</p>
+</section>
+</main></body></html>

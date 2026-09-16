@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: a regression-tree split</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch22-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-a-regression-tree-split" id="interactive-example-1-a-regression-tree-split"> Interactive example 1: a regression-tree split</h2>
+<p>The plot below shows a one-dimensional regression dataset. Move the split point. The horizontal lines show the mean response on the left and right child nodes. The displayed SSE is the objective minimized by a one-split regression tree.</p>
+<div class="ml-interactive" id="tree-regression-split-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: one split in a regression tree</h3>
+    <p>Move the split point and observe how the within-node squared error changes.</p>
+  </div>
+  <div class="controls">
+    <label for="tree-split-slider">Split point s: <span id="tree-split-value">2.50</span></label>
+    <input id="tree-split-slider" type="range" min="0.7" max="4.9" step="0.05" value="2.5">
+    <span id="tree-sse-label" style="margin-left:1rem;font-weight:600;"></span>
+  </div>
+  <div id="tree-regression-split-plot" style="width:100%;height:520px;"></div>
+</div>
+
+<script>
+(function(){
+  const x = [0.5,0.7,0.9,1.1,1.3,1.5,1.8,2.0,2.3,2.5,2.8,3.0,3.2,3.5,3.8,4.0,4.3,4.6,4.8,5.0];
+  const y = [1.2,1.4,1.1,1.5,1.8,1.7,1.9,2.2,2.0,2.4,4.1,3.8,4.3,4.5,4.2,4.7,5.0,4.8,5.2,5.1];
+  function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+  function draw(){
+    const s = parseFloat(document.getElementById('tree-split-slider').value);
+    document.getElementById('tree-split-value').innerText = s.toFixed(2);
+    const leftY = y.filter((_,i)=>x[i] < s);
+    const rightY = y.filter((_,i)=>x[i] >= s);
+    const c1 = leftY.length ? mean(leftY) : 0;
+    const c2 = rightY.length ? mean(rightY) : 0;
+    let sse = 0;
+    for(let i=0;i<x.length;i++){
+      const c = x[i] < s ? c1 : c2;
+      sse += (y[i]-c)*(y[i]-c);
+    }
+    document.getElementById('tree-sse-label').innerText = 'SSE = ' + sse.toFixed(3);
+    const pts = {x:x, y:y, mode:'markers', type:'scatter', name:'data', marker:{size:10}};
+    const leftLine = {x:[Math.min(...x)-0.2, s], y:[c1,c1], mode:'lines', type:'scatter', name:'left mean', line:{width:4}};
+    const rightLine = {x:[s, Math.max(...x)+0.2], y:[c2,c2], mode:'lines', type:'scatter', name:'right mean', line:{width:4}};
+    const splitLine = {x:[s,s], y:[0.5,5.7], mode:'lines', type:'scatter', name:'split', line:{dash:'dash', width:2}};
+    Plotly.react('tree-regression-split-plot', [pts,leftLine,rightLine,splitLine], {
+      margin:{l:55,r:20,t:20,b:50},
+      xaxis:{title:'feature x'}, yaxis:{title:'response y', range:[0.5,5.7]},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('tree-split-slider').addEventListener('input', draw);
+  if(window.Plotly) draw();
+})();
+</script>
+</main></body></html>

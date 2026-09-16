@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: projection onto a line</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch03-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-projection-onto-a-line" id="interactive-example-2-projection-onto-a-line"> Interactive example 2: projection onto a line</h2>
+<p>This block visualizes a projection in <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">R</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathbb{R}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>. The point <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span></span> is projected onto a one-dimensional model space spanned by a vector <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span>.</p>
+<div id="ch03-projection-demo" class="ml-interactive">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const el = document.getElementById("ch03-projection-demo");
+    if(!el) return;
+    if(!window.Plotly){ el.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; return; }
+    el.innerHTML = '<div class="ml-controls"><strong>Projection:</strong> <label>line angle <input class="angle" type="range" min="0" max="170" step="5" value="30"></label> <label>point x <input class="px" type="range" min="-3" max="3" step="0.1" value="2"></label> <label>point y <input class="py" type="range" min="-3" max="3" step="0.1" value="1.6"></label><span class="readout"></span></div><div class="ml-plot" style="height:420px;"></div>';
+    const angle = el.querySelector(".angle");
+    const px = el.querySelector(".px");
+    const py = el.querySelector(".py");
+    const readout = el.querySelector(".readout");
+    const plot = el.querySelector(".ml-plot");
+    function draw(){
+      const a = parseFloat(angle.value)*Math.PI/180;
+      const u = [Math.cos(a), Math.sin(a)];
+      const y = [parseFloat(px.value), parseFloat(py.value)];
+      const dot = y[0]*u[0] + y[1]*u[1];
+      const proj = [dot*u[0], dot*u[1]];
+      const res = [y[0]-proj[0], y[1]-proj[1]];
+      const resnorm = Math.sqrt(res[0]*res[0]+res[1]*res[1]);
+      readout.textContent = `  residual norm: ${resnorm.toFixed(3)}`;
+      const lineX = [-4*u[0], 4*u[0]], lineY = [-4*u[1], 4*u[1]];
+      Plotly.react(plot, [
+        {x:lineX, y:lineY, mode:"lines", name:"model subspace"},
+        {x:[0,y[0]], y:[0,y[1]], mode:"lines+markers", name:"y"},
+        {x:[0,proj[0]], y:[0,proj[1]], mode:"lines+markers", name:"projection"},
+        {x:[proj[0],y[0]], y:[proj[1],y[1]], mode:"lines", name:"residual", line:{dash:"dot"}}
+      ], {
+        margin:{l:45,r:20,t:35,b:45},
+        title:"Projection and residual orthogonality",
+        xaxis:{title:"coordinate 1", range:[-3.5,3.5], zeroline:true},
+        yaxis:{title:"coordinate 2", range:[-3.5,3.5], scaleanchor:"x", scaleratio:1, zeroline:true},
+        font:{family:"system-ui, -apple-system, Segoe UI, sans-serif"}
+      }, {responsive:true});
+    }
+    [angle,px,py].forEach(v => v.addEventListener("input", draw));
+    draw();
+  });
+})();
+</script>
+<section id="questions-to-ask-1" class="level3">
+<h3 class="anchored" data-anchor-id="questions-to-ask-1"> Questions to ask</h3>
+<ul>
+<li>When is the residual vector shortest?</li>
+<li>Why is the residual perpendicular to the model subspace?</li>
+<li>How does this picture generalize from a line in <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">R</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathbb{R}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Col</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>⊆</mo><msup><mi mathvariant="double-struck">R</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\operatorname{Col}(X)\subseteq\mathbb{R}^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Col</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6889em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span>?</li>
+</ul>
+</section>
+</main></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: gradient flow through depth</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch15-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-gradient-flow-through-depth" id="interactive-example-3-gradient-flow-through-depth"> Interactive example 3: gradient flow through depth</h2>
+<p>The following visualization shows the magnitude of a simple gradient product. It is not a full neural network, but it captures the key idea: gradients multiply through layers.</p>
+<div class="ml-interactive">
+<div id="gradient-flow-plot" style="width:100%;height:500px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Average local derivative magnitude: <span id="gf-r-value">0.80</span> <input id="gf-r-slider" type="range" min="0.1" max="1.5" step="0.01" value="0.8"> </label> <label>Maximum depth: <span id="gf-depth-value">30</span> <input id="gf-depth-slider" type="range" min="2" max="80" step="1" value="30"> </label></p>
+</div>
+<div id="gradient-flow-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const r = Number(document.getElementById('gf-r-slider').value);
+    const depth = Number(document.getElementById('gf-depth-slider').value);
+    document.getElementById('gf-r-value').innerText = r.toFixed(2);
+    document.getElementById('gf-depth-value').innerText = depth.toString();
+    const xs=[]; const ys=[];
+    for(let k=1;k<=depth;k++){ xs.push(k); ys.push(Math.pow(r,k)); }
+    const trace = {x:xs,y:ys,mode:'lines+markers',name:'|gradient factor| ≈ r^depth'};
+    Plotly.react('gradient-flow-plot',[trace],{
+      margin:{t:35,r:20,b:45,l:60},
+      title:'Gradient magnitude through repeated chain-rule factors',
+      xaxis:{title:'depth'},
+      yaxis:{title:'relative gradient magnitude',type:'log'},
+      showlegend:true
+    },{responsive:true});
+    let status = 'stable-ish';
+    if(r < 0.9) status = 'vanishing';
+    if(r > 1.1) status = 'exploding';
+    document.getElementById('gradient-flow-summary').innerHTML =
+      'With average factor r=' + r.toFixed(2) + ', the depth-' + depth + ' product is approximately ' + Math.pow(r,depth).toExponential(3) +
+      '. This is a simplified model of ' + status + ' gradient behavior.';
+  }
+  ['gf-r-slider','gf-depth-slider'].forEach(id => document.getElementById(id).addEventListener('input',update));
+  update();
+})();
+</script>
+</div>
+</main></body></html>

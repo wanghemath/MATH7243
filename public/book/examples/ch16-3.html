@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: CNN shape and parameter count</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch16-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-cnn-shape-and-parameter-count" id="interactive-example-3-cnn-shape-and-parameter-count"> Interactive example 3: CNN shape and parameter count</h2>
+<p>This example compares a first convolutional layer with a dense layer applied to a flattened image. Notice how parameter sharing changes the scale of the model.</p>
+<div class="ml-interactive">
+<div id="cnn-params-plot" style="width:100%;height:460px;">
+
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;align-items:center;">
+<p><label>Image size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span>: <span id="cnn-param-N-value">28</span> <input id="cnn-param-N-slider" type="range" min="16" max="128" step="4" value="28"> </label> <label>Input channels: <span id="cnn-param-Cin-value">1</span> <input id="cnn-param-Cin-slider" type="range" min="1" max="3" step="1" value="1"> </label> <label>Filters: <span id="cnn-param-Cout-value">32</span> <input id="cnn-param-Cout-slider" type="range" min="4" max="128" step="4" value="32"> </label> <label>Kernel <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span></span>: <span id="cnn-param-F-value">3</span> <input id="cnn-param-F-slider" type="range" min="1" max="11" step="2" value="3"> </label></p>
+</div>
+<div id="cnn-param-summary" style="font-weight:600;margin-top:0.75rem;">
+
+</div>
+<script>
+(function(){
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const N = Number(document.getElementById('cnn-param-N-slider').value);
+    const Cin = Number(document.getElementById('cnn-param-Cin-slider').value);
+    const Cout = Number(document.getElementById('cnn-param-Cout-slider').value);
+    const F = Number(document.getElementById('cnn-param-F-slider').value);
+    document.getElementById('cnn-param-N-value').textContent = N;
+    document.getElementById('cnn-param-Cin-value').textContent = Cin;
+    document.getElementById('cnn-param-Cout-value').textContent = Cout;
+    document.getElementById('cnn-param-F-value').textContent = F;
+    const convParams = F*F*Cin*Cout + Cout;
+    const denseParams = N*N*Cin*Cout + Cout;
+    const reduction = denseParams/convParams;
+    const bars = [{
+      x:['Convolutional layer','Dense layer to same number of units'],
+      y:[convParams,denseParams],
+      type:'bar',
+      text:[convParams.toLocaleString(),denseParams.toLocaleString()],
+      textposition:'auto'
+    }];
+    const layout = {
+      title:'Parameter count comparison',
+      yaxis:{title:'number of parameters', type:'log'},
+      margin:{t:50,l:70,r:20,b:80}
+    };
+    Plotly.react('cnn-params-plot', bars, layout, {responsive:true});
+    document.getElementById('cnn-param-summary').textContent =
+      `Conv parameters = ${F}×${F}×${Cin}×${Cout}+${Cout} = ${convParams.toLocaleString()}. ` +
+      `Dense comparison = ${N}×${N}×${Cin}×${Cout}+${Cout} = ${denseParams.toLocaleString()}. ` +
+      `Dense has about ${reduction.toFixed(1)} times more parameters.`;
+  }
+  ['cnn-param-N-slider','cnn-param-Cin-slider','cnn-param-Cout-slider','cnn-param-F-slider'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+})();
+</script>
+</div>
+<p>This parameter difference is one reason CNNs can be trained on images with far fewer examples than a comparable dense architecture would require.</p>
+</main></body></html>

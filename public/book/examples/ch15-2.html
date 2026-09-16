@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: activation derivatives</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch15-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-activation-derivatives" id="interactive-example-2-activation-derivatives"> Interactive example 2: activation derivatives</h2>
+<p>Gradient flow depends strongly on activation derivatives. The following visualization compares common activation functions and their derivatives.</p>
+<div class="ml-interactive">
+<div id="activation-derivative-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Activation: <select id="act-select"> <option value="sigmoid">sigmoid</option> <option value="tanh">tanh</option> <option value="relu">ReLU</option> <option value="leakyrelu">leaky ReLU</option> </select> </label> <label>Input marker <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span></span>: <span id="act-z-value">0.00</span> <input id="act-z-slider" type="range" min="-6" max="6" step="0.05" value="0"> </label></p>
+</div>
+<div id="activation-derivative-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function linspace(a,b,n){ const out=[]; for(let i=0;i<n;i++) out.push(a+(b-a)*i/(n-1)); return out; }
+  function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+  function val(kind,z){
+    if(kind==='sigmoid') return sigmoid(z);
+    if(kind==='tanh') return Math.tanh(z);
+    if(kind==='relu') return Math.max(0,z);
+    if(kind==='leakyrelu') return z>=0 ? z : 0.1*z;
+  }
+  function der(kind,z){
+    if(kind==='sigmoid'){ const s=sigmoid(z); return s*(1-s); }
+    if(kind==='tanh'){ const t=Math.tanh(z); return 1-t*t; }
+    if(kind==='relu') return z>0 ? 1 : 0;
+    if(kind==='leakyrelu') return z>=0 ? 1 : 0.1;
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const kind = document.getElementById('act-select').value;
+    const z0 = Number(document.getElementById('act-z-slider').value);
+    document.getElementById('act-z-value').innerText = z0.toFixed(2);
+    const zs = linspace(-6,6,300);
+    const ys = zs.map(z => val(kind,z));
+    const ds = zs.map(z => der(kind,z));
+    const y0 = val(kind,z0);
+    const d0 = der(kind,z0);
+    const trace1 = {x:zs,y:ys,mode:'lines',name:'activation'};
+    const trace2 = {x:zs,y:ds,mode:'lines',name:'derivative'};
+    const point = {x:[z0],y:[y0],mode:'markers',marker:{size:12},name:'current activation'};
+    Plotly.react('activation-derivative-plot',[trace1,trace2,point],{
+      margin:{t:35,r:20,b:45,l:55},
+      title:'Activation function and derivative',
+      xaxis:{title:'z'},
+      yaxis:{title:'value'},
+      showlegend:true
+    },{responsive:true});
+    document.getElementById('activation-derivative-summary').innerHTML =
+      'At z=' + z0.toFixed(2) + ': activation=' + y0.toFixed(4) + ', derivative=' + d0.toFixed(4) +
+      '. Small derivatives can shrink gradients during backpropagation.';
+  }
+  document.getElementById('act-select').addEventListener('change',update);
+  document.getElementById('act-z-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

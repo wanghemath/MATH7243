@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: LDA versus QDA boundaries</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch10-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-lda-versus-qda-boundaries" id="interactive-example-2-lda-versus-qda-boundaries"> Interactive example 2: LDA versus QDA boundaries</h2>
+<p>Use the selector to compare shared covariance and class-specific covariance. LDA gives linear boundaries; QDA can bend the boundary when the covariance matrices differ.</p>
+<div class="ml-interactive">
+<div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+<p><label>Model: <select id="lda-qda-model-select"> <option value="lda">LDA: shared covariance</option> <option value="qda">QDA: separate covariances</option> </select> </label> <label>Prior P(Y=1): <span id="lda-qda-prior-display">0.50</span> <input id="lda-qda-prior-slider" type="range" min="0.10" max="0.90" step="0.01" value="0.50"> </label></p>
+</div>
+<div id="lda-qda-boundary" style="width:100%;height:560px;">
+
+</div>
+<script>
+(function(){
+  function inv2(S){
+    const a=S[0][0], b=S[0][1], c=S[1][0], d=S[1][1];
+    const det=a*d-b*c;
+    return [[d/det,-b/det],[-c/det,a/det]];
+  }
+  function logdet2(S){
+    return Math.log(S[0][0]*S[1][1]-S[0][1]*S[1][0]);
+  }
+  function quad(x,mu,Sinv){
+    const dx0=x[0]-mu[0], dx1=x[1]-mu[1];
+    return dx0*(Sinv[0][0]*dx0+Sinv[0][1]*dx1)+dx1*(Sinv[1][0]*dx0+Sinv[1][1]*dx1);
+  }
+  function delta(x,mu,S,prior){
+    const Sinv=inv2(S);
+    return -0.5*logdet2(S)-0.5*quad(x,mu,Sinv)+Math.log(prior);
+  }
+  function mvnGridPoint(mu,S,angleIndex,radialIndex){
+    const theta = 2*Math.PI*angleIndex/80;
+    const r = radialIndex;
+    const a=S[0][0], b=S[0][1], d=S[1][1];
+    const trace=a+d;
+    const disc=Math.sqrt(Math.pow(a-d,2)+4*b*b);
+    const l1=(trace+disc)/2, l2=(trace-disc)/2;
+    let v1=[b, l1-a];
+    if(Math.abs(v1[0])+Math.abs(v1[1])<1e-8) v1=[1,0];
+    const n=Math.sqrt(v1[0]*v1[0]+v1[1]*v1[1]);
+    v1=[v1[0]/n,v1[1]/n];
+    const v2=[-v1[1],v1[0]];
+    return [
+      mu[0]+r*(Math.sqrt(l1)*Math.cos(theta)*v1[0]+Math.sqrt(l2)*Math.sin(theta)*v2[0]),
+      mu[1]+r*(Math.sqrt(l1)*Math.cos(theta)*v1[1]+Math.sqrt(l2)*Math.sin(theta)*v2[1])
+    ];
+  }
+  function contourPoints(mu,S,r){
+    const xs=[], ys=[];
+    for(let i=0;i<=80;i++){
+      const p=mvnGridPoint(mu,S,i,r);
+      xs.push(p[0]); ys.push(p[1]);
+    }
+    return {x:xs,y:ys};
+  }
+  function sample(mu,S,n){
+    const ptsx=[], ptsy=[];
+    for(let i=0;i<n;i++){
+      const u1=Math.max(1e-12, ((i*9301+49297)%233280)/233280);
+      const u2=((i*233+12345)%100000)/100000;
+      const z1=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+      const z2=Math.sqrt(-2*Math.log(u1))*Math.sin(2*Math.PI*u2);
+      const a=S[0][0], b=S[0][1], d=S[1][1];
+      const L00=Math.sqrt(a);
+      const L10=b/L00;
+      const L11=Math.sqrt(Math.max(d-L10*L10,1e-8));
+      ptsx.push(mu[0]+L00*z1);
+      ptsy.push(mu[1]+L10*z1+L11*z2);
+    }
+    return {x:ptsx,y:ptsy};
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const model=document.getElementById('lda-qda-model-select').value;
+    const p1=parseFloat(document.getElementById('lda-qda-prior-slider').value);
+    const p0=1-p1;
+    document.getElementById('lda-qda-prior-display').innerText=p1.toFixed(2);
+    const mu0=[-1.3,0.0], mu1=[1.4,0.4];
+    const Sshared=[[1.1,0.35],[0.35,0.8]];
+    const S0=model==='lda'?Sshared:[[1.2,0.65],[0.65,0.9]];
+    const S1=model==='lda'?Sshared:[[0.55,-0.25],[-0.25,1.3]];
+    const c0=contourPoints(mu0,S0,2.0), c1=contourPoints(mu1,S1,2.0);
+    const pts0=sample(mu0,S0,55), pts1=sample(mu1,S1,55);
+    const xvals=[], yvals=[], z=[];
+    for(let i=0;i<90;i++) xvals.push(-4+8*i/89);
+    for(let j=0;j<90;j++) yvals.push(-4+8*j/89);
+    for(let j=0;j<yvals.length;j++){
+      const row=[];
+      for(let i=0;i<xvals.length;i++){
+        const x=[xvals[i],yvals[j]];
+        row.push(delta(x,mu1,S1,p1)-delta(x,mu0,S0,p0));
+      }
+      z.push(row);
+    }
+    const traces=[
+      {x:pts0.x,y:pts0.y,mode:'markers',name:'class 0 sample',marker:{size:7,opacity:0.75}},
+      {x:pts1.x,y:pts1.y,mode:'markers',name:'class 1 sample',marker:{size:7,opacity:0.75}},
+      {x:c0.x,y:c0.y,mode:'lines',name:'class 0 contour',line:{width:3}},
+      {x:c1.x,y:c1.y,mode:'lines',name:'class 1 contour',line:{width:3}},
+      {x:xvals,y:yvals,z:z,type:'contour',name:'decision boundary',showscale:false,contours:{start:0,end:0,size:1,coloring:'lines'},line:{width:4}}
+    ];
+    const layout={
+      title:(model==='lda'?'LDA: linear boundary':'QDA: quadratic boundary'),
+      xaxis:{title:'x1',range:[-4,4]},
+      yaxis:{title:'x2',range:[-4,4],scaleanchor:'x'},
+      margin:{t:50,l:55,r:25,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('lda-qda-boundary',traces,layout,{responsive:true});
+  }
+  document.getElementById('lda-qda-model-select').addEventListener('change',update);
+  document.getElementById('lda-qda-prior-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

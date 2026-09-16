@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: density and DBSCAN intuition</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch25-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-density-and-dbscan-intuition" id="interactive-example-3-density-and-dbscan-intuition"> Interactive example 3: density and DBSCAN intuition</h2>
+<div id="ch25-dbscan-demo" class="ml-interactive" style="width:100%;max-width:900px;height:560px;">
+
+</div>
+<script>
+(function(){
+  const div = document.getElementById('ch25-dbscan-demo');
+  if (!div || typeof Plotly === 'undefined') return;
+  function moon(n, shiftY, flip){
+    const xs=[], ys=[];
+    for (let i=0;i<n;i++){
+      const t = Math.PI*i/(n-1);
+      const noise = 0.05*Math.sin(17*t);
+      let x = Math.cos(t);
+      let y = Math.sin(t) + noise;
+      if (flip){ x = 1 - Math.cos(t); y = -Math.sin(t) + 0.45 + noise; }
+      xs.push(x); ys.push(y+shiftY);
+    }
+    return {xs, ys};
+  }
+  const m1 = moon(80,0,false), m2 = moon(80,0,true);
+  const traceData = {x:m1.xs.concat(m2.xs), y:m1.ys.concat(m2.ys), mode:'markers', type:'scatter', name:'data', marker:{size:7, opacity:0.75}};
+  const epsShapes = [];
+  const eps = 0.28;
+  const examplePts = [[0,1], [1,0.45], [-0.7,0.72]];
+  for (const p of examplePts){
+    epsShapes.push({type:'circle', xref:'x', yref:'y', x0:p[0]-eps, x1:p[0]+eps, y0:p[1]-eps, y1:p[1]+eps, line:{dash:'dot'}});
+  }
+  Plotly.newPlot(div, [traceData], {
+    title:'DBSCAN intuition: clusters are connected high-density regions',
+    xaxis:{title:'feature 1', zeroline:false},
+    yaxis:{title:'feature 2', zeroline:false, scaleanchor:'x'},
+    margin:{t:70,l:50,r:20,b:45},
+    shapes: epsShapes,
+    annotations:[{x:0,y:1.35,text:'epsilon neighborhoods',showarrow:false}]
+  }, {responsive:true, displayModeBar:false});
+})();
+</script>
+</main></body></html>

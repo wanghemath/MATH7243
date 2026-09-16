@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script defer src="../bridge.js"></script><title>Book context: Interactive example 3: model comparison and project risk dashboard</title></head><body data-example="ch28-3-context"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="no-free-lunch" id="no-free-lunch"> No Free Lunch</h2>
+<p>The <strong>No Free Lunch</strong> principle says that if we average over all possible data-generating problems, no learning algorithm is uniformly better than every other algorithm.</p>
+<p>This does not mean machine learning is useless. It means learning depends on assumptions.</p>
+<p>Every successful ML method uses some inductive bias:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Inductive bias</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linear regression</td>
+<td>the relationship is approximately linear</td>
+</tr>
+<tr class="even">
+<td>Ridge regression</td>
+<td>smaller coefficient norms are preferred</td>
+</tr>
+<tr class="odd">
+<td>LASSO</td>
+<td>sparse feature sets are preferred</td>
+</tr>
+<tr class="even">
+<td>CNN</td>
+<td>nearby pixels and translated patterns matter</td>
+</tr>
+<tr class="odd">
+<td>RNN/LSTM/GRU</td>
+<td>sequence order and hidden state matter</td>
+</tr>
+<tr class="even">
+<td>Transformer</td>
+<td>token interactions through attention matter</td>
+</tr>
+<tr class="odd">
+<td>kNN</td>
+<td>nearby points have similar labels</td>
+</tr>
+<tr class="even">
+<td>Trees</td>
+<td>useful rules are built from feature splits</td>
+</tr>
+<tr class="odd">
+<td>SVM with RBF kernel</td>
+<td>smooth nonlinear boundaries are preferred</td>
+</tr>
+<tr class="even">
+<td>Spectral clustering</td>
+<td>cluster structure is graph connectivity</td>
+</tr>
+</tbody>
+</table>
+<p>The right response to No Free Lunch is not pessimism. It is careful modeling.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Applied interpretation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A model is good when its inductive bias matches the structure of the problem. CNNs are powerful for images because translation-local patterns matter. They are not automatically best for every tabular dataset.</p>
+</div>
+</div>
+</main></body></html>

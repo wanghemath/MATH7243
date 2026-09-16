@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: activation functions</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch14-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-activation-functions" id="interactive-example-2-activation-functions"> Interactive example 2: activation functions</h2>
+<p>The following visualization compares common activation functions. Notice how each one changes both the range of outputs and the shape of gradients.</p>
+<div class="ml-interactive">
+<div id="activation-functions-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Horizontal scale: <span id="act-scale-value">1.00</span> <input id="act-scale-slider" type="range" min="0.25" max="3" step="0.05" value="1"> </label> <label>Leaky ReLU slope <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span>: <span id="act-alpha-value">0.10</span> <input id="act-alpha-slider" type="range" min="0" max="0.5" step="0.01" value="0.10"> </label></p>
+</div>
+<script>
+(function(){
+  function linspace(a,b,n){ const out=[]; for(let i=0;i<n;i++) out.push(a+(b-a)*i/(n-1)); return out; }
+  function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const scale = Number(document.getElementById('act-scale-slider').value);
+    const alpha = Number(document.getElementById('act-alpha-slider').value);
+    document.getElementById('act-scale-value').textContent = scale.toFixed(2);
+    document.getElementById('act-alpha-value').textContent = alpha.toFixed(2);
+    const xs = linspace(-6,6,300);
+    const zs = xs.map(x=>scale*x);
+    const traces = [
+      {x:xs, y:zs.map(sigmoid), mode:'lines', name:'sigmoid'},
+      {x:xs, y:zs.map(z=>Math.tanh(z)), mode:'lines', name:'tanh'},
+      {x:xs, y:zs.map(z=>Math.max(0,z)), mode:'lines', name:'ReLU'},
+      {x:xs, y:zs.map(z=>z>=0 ? z : alpha*z), mode:'lines', name:'leaky ReLU'},
+      {x:xs, y:zs.map(z=>z>=0 ? 1 : 0), mode:'lines', name:'step'}
+    ];
+    const layout = {
+      title:'Common activation functions',
+      xaxis:{title:'input z', range:[-6,6], zeroline:true},
+      yaxis:{title:'activation φ(z)', zeroline:true},
+      margin:{t:50,l:50,r:20,b:50}
+    };
+    Plotly.react('activation-functions-plot', traces, layout, {responsive:true});
+  }
+  ['act-scale-slider','act-alpha-slider'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+})();
+</script>
+</div>
+</main></body></html>

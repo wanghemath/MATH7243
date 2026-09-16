@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: rotating a two-dimensional data cloud</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch24-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-rotating-a-two-dimensional-data-cloud" id="interactive-example-1-rotating-a-two-dimensional-data-cloud"> Interactive example 1: rotating a two-dimensional data cloud</h2>
+<p>The plot below shows a two-dimensional centered data cloud. Move the angle slider to rotate a projection direction. The projected variance is largest when the direction aligns with the first principal component.</p>
+<div class="ml-interactive" id="ch24-pca-rotation-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: variance along a projection direction</h3>
+    <p>Move the angle and watch the projected variance. PCA chooses the direction with maximum projected variance.</p>
+  </div>
+  <div class="controls">
+    <label for="ch24-angle-slider">Angle: <span id="ch24-angle-value">30</span> degrees</label>
+    <input id="ch24-angle-slider" type="range" min="0" max="180" step="1" value="30">
+    <span id="ch24-var-value" style="margin-left:1rem;font-weight:600;"></span>
+  </div>
+  <div id="ch24-pca-rotation-plot" style="width:100%;height:520px;"></div>
+</div>
+
+<script>
+(function(){
+  const X = [];
+  for(let i=0;i<160;i++){
+    const t = -3 + 6*i/159;
+    const noise1 = 0.35*Math.sin(4.1*i) + 0.18*Math.cos(1.7*i);
+    const noise2 = 0.25*Math.cos(3.3*i) - 0.14*Math.sin(2.8*i);
+    const x = 1.15*t + noise1;
+    const y = 0.52*t + noise2;
+    X.push([x,y]);
+  }
+  const meanX = X.reduce((s,p)=>s+p[0],0)/X.length;
+  const meanY = X.reduce((s,p)=>s+p[1],0)/X.length;
+  for(const p of X){ p[0]-=meanX; p[1]-=meanY; }
+
+  function varianceAlong(angleDeg){
+    const a = angleDeg*Math.PI/180;
+    const u = [Math.cos(a), Math.sin(a)];
+    const z = X.map(p => p[0]*u[0] + p[1]*u[1]);
+    const m = z.reduce((s,v)=>s+v,0)/z.length;
+    return z.reduce((s,v)=>s+(v-m)*(v-m),0)/(z.length-1);
+  }
+
+  function draw(){
+    const angle = parseFloat(document.getElementById('ch24-angle-slider').value);
+    document.getElementById('ch24-angle-value').innerText = angle.toFixed(0);
+    const a = angle*Math.PI/180;
+    const u = [Math.cos(a), Math.sin(a)];
+    const variance = varianceAlong(angle);
+    document.getElementById('ch24-var-value').innerText = 'projected variance = ' + variance.toFixed(3);
+
+    const xs = X.map(p=>p[0]);
+    const ys = X.map(p=>p[1]);
+    const data = {x:xs, y:ys, mode:'markers', type:'scatter', name:'centered data', marker:{size:7, opacity:0.65}};
+    const line = {x:[-3.8*u[0],3.8*u[0]], y:[-3.8*u[1],3.8*u[1]], mode:'lines', type:'scatter', name:'projection direction', line:{width:5}};
+    const projected = X.slice(0,28).map(p => {
+      const z = p[0]*u[0] + p[1]*u[1];
+      return {x:[p[0], z*u[0]], y:[p[1], z*u[1]], mode:'lines', type:'scatter', showlegend:false, line:{width:1, dash:'dot'}};
+    });
+    Plotly.react('ch24-pca-rotation-plot', [data,line].concat(projected), {
+      margin:{l:50,r:20,t:20,b:50},
+      xaxis:{title:'feature 1', range:[-4,4], zeroline:true},
+      yaxis:{title:'feature 2', range:[-3,3], scaleanchor:'x', scaleratio:1, zeroline:true},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)',
+      plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('ch24-angle-slider').addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: bag-of-words vectorization</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch20-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-bag-of-words-vectorization" id="interactive-example-1-bag-of-words-vectorization"> Interactive example 1: bag-of-words vectorization</h2>
+<p>This example converts a short document into a count vector relative to a fixed vocabulary.</p>
+<div class="ml-interactive">
+<div id="nb-bow-demo" style="width:100%;max-width:950px;height:430px;">
+
+</div>
+<div style="max-width:950px;display:grid;grid-template-columns:1fr;gap:0.75rem;margin-top:0.5rem;">
+<label>Document text<br>
+<textarea id="nb-bow-text" rows="3" style="width:100%;">free prize free meeting project click</textarea>
+</label>
+<div style="font-size:0.95rem;">
+<pre><code>Vocabulary: &lt;code&gt;free&lt;/code&gt;, &lt;code&gt;prize&lt;/code&gt;, &lt;code&gt;click&lt;/code&gt;, &lt;code&gt;meeting&lt;/code&gt;, &lt;code&gt;project&lt;/code&gt;, &lt;code&gt;class&lt;/code&gt;, &lt;code&gt;report&lt;/code&gt;</code></pre>
+</div>
+</div>
+<script>
+(function(){
+  const vocab=['free','prize','click','meeting','project','class','report'];
+  function tokenize(text){
+    return text.toLowerCase().match(/[a-z]+/g) || [];
+  }
+  function draw(){
+    const text=document.getElementById('nb-bow-text').value;
+    const tokens=tokenize(text);
+    const counts=vocab.map(w=>tokens.filter(t=>t===w).length);
+    const binary=counts.map(c=>c>0?1:0);
+    const traces=[
+      {x:vocab,y:counts,type:'bar',name:'count vector'},
+      {x:vocab,y:binary,type:'scatter',mode:'lines+markers',name:'binary vector',yaxis:'y2'}
+    ];
+    const layout={
+      title:'Bag-of-words coordinates for one document',
+      xaxis:{title:'vocabulary term'},
+      yaxis:{title:'count'},
+      yaxis2:{title:'binary presence',overlaying:'y',side:'right',range:[0,1.2]},
+      margin:{l:55,r:55,t:55,b:80},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('nb-bow-demo',traces,layout,{responsive:true});
+  }
+  document.getElementById('nb-bow-text').addEventListener('input',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

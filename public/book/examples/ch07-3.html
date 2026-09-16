@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: ridge shrinkage factors</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch07-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-ridge-shrinkage-factors" id="interactive-example-3-ridge-shrinkage-factors"> Interactive example 3: ridge shrinkage factors</h2>
+<p>The SVD formula says ridge multiplies each singular-vector direction by</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\sigma_j^2}{\sigma_j^2+\lambda}.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.6979em;vertical-align:-1.099em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5989em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.4231em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.413em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">λ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.7848em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4413em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3948em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.099em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></span></p>
+<p>Use the slider to see how increasing <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span> suppresses small-singular-value directions first.</p>
+<div id="ch07-svd-controls" class="interactive-panel">
+<p><label for="ch07-svd-loglambda">log10(lambda): <span id="ch07-svd-loglambda-value">0.00</span></label> <input id="ch07-svd-loglambda" type="range" min="-4" max="4" step="0.25" value="0"></p>
+</div>
+<div id="ch07-svd-plot" style="height:480px;">
+
+</div>
+<script>
+(function(){
+  function update(){
+    const loglambda=parseFloat(document.getElementById('ch07-svd-loglambda').value);
+    const lambda=Math.pow(10,loglambda);
+    document.getElementById('ch07-svd-loglambda-value').textContent=loglambda.toFixed(2);
+    const sigmas=[20,12,7,4,2,1,0.5,0.25,0.1,0.04];
+    const factors=sigmas.map(s=>s*s/(s*s+lambda));
+    const traces=[
+      {x:sigmas.map((_,i)=>i+1),y:factors,type:'bar',name:'ridge shrinkage factor'}
+    ];
+    const layout={
+      title:'Ridge shrinkage factors for singular-vector directions, lambda='+lambda.toExponential(2),
+      xaxis:{title:'singular direction j'},
+      yaxis:{title:'sigma_j^2 / (sigma_j^2 + lambda)',range:[0,1.05]},
+      margin:{t:60,r:20,b:60,l:70}
+    };
+    if(window.Plotly){ Plotly.react('ch07-svd-plot',traces,layout,{responsive:true}); }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    const s=document.getElementById('ch07-svd-loglambda');
+    if(s){ s.addEventListener('input',update); update(); }
+  });
+})();
+</script>
+</main></body></html>

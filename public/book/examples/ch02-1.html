@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: train/test split</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch02-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-traintest-split" id="interactive-example-1-traintest-split"> Interactive example 1: train/test split</h2>
+<p>This interactive block uses Plotly from the global book header. It does <strong>not</strong> load Plotly.js again.</p>
+<div id="ch02-split-demo" class="ml-interactive">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  function rng(seed){ let x = Math.sin(seed) * 10000; return x - Math.floor(x); }
+  function normal(seed){ let u = rng(seed) + 1e-9, v = rng(seed+200) + 1e-9; return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  ready(function(){
+    const el = document.getElementById("ch02-split-demo");
+    if(!el) return;
+    if(!window.Plotly){ el.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; return; }
+    el.innerHTML = '<div class="ml-controls"><strong>Train/test split:</strong> <label>training percent <input class="pct" type="range" min="40" max="90" step="5" value="75"></label><span class="readout"></span></div><div class="ml-plot" style="height:360px;"></div>';
+    const pct = el.querySelector(".pct");
+    const readout = el.querySelector(".readout");
+    const plot = el.querySelector(".ml-plot");
+    const n = 80;
+    const x = [], y = [];
+    for(let i=0;i<n;i++){
+      const xi = 10*rng(i+1);
+      x.push(xi);
+      y.push(2.0 + 1.5*xi + 1.6*normal(i+10));
+    }
+    const order = Array.from({length:n}, (_,i)=>i).sort((a,b)=>rng(a+999)-rng(b+999));
+    function draw(){
+      const nTrain = Math.floor(n * (+pct.value)/100);
+      const trainSet = new Set(order.slice(0,nTrain));
+      const trainX=[], trainY=[], testX=[], testY=[];
+      for(let i=0;i<n;i++){
+        if(trainSet.has(i)){ trainX.push(x[i]); trainY.push(y[i]); }
+        else { testX.push(x[i]); testY.push(y[i]); }
+      }
+      readout.textContent = ` train: ${trainX.length}, test: ${testX.length}`;
+      Plotly.react(plot, [
+        {x: trainX, y: trainY, mode:"markers", name:"training data"},
+        {x: testX, y: testY, mode:"markers", name:"test data", marker:{symbol:"x", size:9}}
+      ], {
+        margin:{l:45,r:20,t:35,b:45},
+        title:"Only training data are used to fit the model; test data are held out",
+        xaxis:{title:"feature x"},
+        yaxis:{title:"target y"},
+        font:{family:"system-ui, -apple-system, Segoe UI, sans-serif"}
+      }, {responsive:true});
+    }
+    pct.addEventListener("input", draw);
+    draw();
+  });
+})();
+</script>
+<section id="questions-to-ask" class="level3">
+<h3 class="anchored" data-anchor-id="questions-to-ask"> Questions to ask</h3>
+<ul>
+<li>If the training set is too small, what might happen to the fitted model?</li>
+<li>If the test set is too small, what might happen to the test error estimate?</li>
+<li>Why should the test set not be used for feature selection or hyperparameter tuning?</li>
+</ul>
+</section>
+</main></body></html>

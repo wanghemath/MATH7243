@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: one-hidden-layer network as learned features</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch14-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-one-hidden-layer-network-as-learned-features" id="interactive-example-3-one-hidden-layer-network-as-learned-features"> Interactive example 3: one-hidden-layer network as learned features</h2>
+<p>A one-hidden-layer network with ReLU units can build a piecewise-linear function. Change the hidden-unit weights and watch the nonlinear function change.</p>
+<div class="ml-interactive">
+<div id="one-hidden-layer-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Hidden width: <span id="nn-width-value">4</span> <input id="nn-width-slider" type="range" min="1" max="10" step="1" value="4"> </label> <label>Weight scale: <span id="nn-scale-value">1.00</span> <input id="nn-scale-slider" type="range" min="0.2" max="3" step="0.05" value="1"> </label> <label>Output mixing: <span id="nn-mix-value">1.00</span> <input id="nn-mix-slider" type="range" min="0.2" max="3" step="0.05" value="1"> </label></p>
+</div>
+<div id="one-hidden-layer-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  function linspace(a,b,n){ const out=[]; for(let i=0;i<n;i++) out.push(a+(b-a)*i/(n-1)); return out; }
+  function relu(z){ return Math.max(0,z); }
+  function truef(x){ return Math.sin(2*x)+0.2*x*x-0.5; }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const width = Number(document.getElementById('nn-width-slider').value);
+    const scale = Number(document.getElementById('nn-scale-slider').value);
+    const mix = Number(document.getElementById('nn-mix-slider').value);
+    document.getElementById('nn-width-value').textContent = width;
+    document.getElementById('nn-scale-value').textContent = scale.toFixed(2);
+    document.getElementById('nn-mix-value').textContent = mix.toFixed(2);
+    const xs = linspace(-3,3,300);
+    const knots = linspace(-2.5,2.5,width);
+    const yhat = xs.map(x => {
+      let s = -0.4;
+      for(let j=0;j<width;j++){
+        const sign = (j%2===0) ? 1 : -1;
+        const w = scale * sign;
+        const b = -w * knots[j];
+        const v = mix * (0.35 + 0.12*j) * sign;
+        s += v * relu(w*x+b);
+      }
+      return s;
+    });
+    const traces = [
+      {x:xs, y:xs.map(truef), mode:'lines', name:'target curve'},
+      {x:xs, y:yhat, mode:'lines', name:'one-hidden-layer ReLU network', line:{width:3}},
+      {x:knots, y:knots.map(()=>0), mode:'markers', name:'hidden-unit breakpoints', marker:{size:10}}
+    ];
+    const layout = {
+      title:'A ReLU network creates a flexible piecewise-linear function',
+      xaxis:{title:'x', zeroline:true},
+      yaxis:{title:'output', zeroline:true},
+      margin:{t:50,l:50,r:20,b:50}
+    };
+    Plotly.react('one-hidden-layer-plot', traces, layout, {responsive:true});
+    document.getElementById('one-hidden-layer-summary').textContent =
+      `The hidden layer creates ${width} nonlinear features. The output layer combines them linearly.`;
+  }
+  ['nn-width-slider','nn-scale-slider','nn-mix-slider'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+})();
+</script>
+</div>
+<p>This example is not training a network. It visualizes the representational idea: a hidden layer transforms the input into nonlinear features, and the final layer combines those features.</p>
+</main></body></html>

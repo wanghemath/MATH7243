@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: causal mask</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch19-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-causal-mask" id="interactive-example-3-causal-mask"> Interactive example 3: causal mask</h2>
+<p>This demonstration shows the difference between full self-attention and causal self-attention. In causal attention, row <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span> can only place weight on columns <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≤</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s\le t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span>.</p>
+<div class="ml-interactive">
+<div id="causal-mask-demo" style="width:100%;max-width:900px;height:500px;">
+
+</div>
+<div style="max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Sequence length T: <span id="mask-T-val">8</span><br> <input id="mask-T-slider" type="range" min="4" max="14" step="1" value="8" style="width:100%;"> </label> <label>Mode:<br> <select id="mask-mode" style="width:100%;padding:0.2rem;"> <option value="full">full self-attention</option> <option value="causal" selected="">causal self-attention</option> </select> </label></p>
+</div>
+<script>
+(function(){
+  function draw(){
+    const T=parseInt(document.getElementById('mask-T-slider').value);
+    const mode=document.getElementById('mask-mode').value;
+    document.getElementById('mask-T-val').textContent=T;
+    const z=[];
+    for(let r=0;r<T;r++){
+      const row=[];
+      for(let c=0;c<T;c++){
+        row.push(mode==='full' || c<=r ? 1 : 0);
+      }
+      z.push(row);
+    }
+    const ticks=[];
+    for(let i=1;i<=T;i++) ticks.push('t'+i);
+    const trace={z:z,x:ticks,y:ticks,type:'heatmap',showscale:false};
+    const layout={
+      title: mode==='full' ? 'Full self-attention pattern' : 'Causal self-attention mask',
+      xaxis:{title:'key/value position s'},
+      yaxis:{title:'query position t',autorange:'reversed'},
+      margin:{l:70,r:20,t:55,b:60}
+    };
+    Plotly.react('causal-mask-demo',[trace],layout,{responsive:true});
+  }
+  document.getElementById('mask-T-slider').addEventListener('input',draw);
+  document.getElementById('mask-mode').addEventListener('change',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

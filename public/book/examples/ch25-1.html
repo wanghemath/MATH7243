@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: \(K\)-means and the choice of \(K\)</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch25-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-k-means-and-the-choice-of-k" id="interactive-example-1-k-means-and-the-choice-of-k"> Interactive example 1: <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span></span>-means and the choice of <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span></span></h2>
+<p>The following interactive demo uses synthetic two-dimensional data. Move the slider to change <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span></span> and observe how centroids and cluster assignments change.</p>
+<div id="ch25-kmeans-demo" class="ml-interactive" style="width:100%;max-width:900px;height:560px;">
+
+</div>
+<script>
+(function(){
+  const div = document.getElementById('ch25-kmeans-demo');
+  if (!div || typeof Plotly === 'undefined') return;
+
+  function rng(seed){
+    let s = seed >>> 0;
+    return function(){
+      s = (1664525 * s + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+  const rand = rng(7243);
+  function normal(){
+    let u = Math.max(rand(), 1e-12), v = Math.max(rand(), 1e-12);
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  const centers = [[-2.2, 0.4], [1.7, 1.5], [1.8, -1.4]];
+  const X = [];
+  for (let c=0;c<centers.length;c++){
+    for (let i=0;i<55;i++){
+      X.push([centers[c][0] + 0.55*normal(), centers[c][1] + 0.45*normal()]);
+    }
+  }
+
+  function kmeans(K){
+    let mu = [];
+    for (let k=0;k<K;k++) mu.push(X[Math.floor(k*X.length/K)].slice());
+    let labels = new Array(X.length).fill(0);
+    for (let iter=0; iter<20; iter++){
+      for (let i=0;i<X.length;i++){
+        let best=0, bestd=Infinity;
+        for (let k=0;k<K;k++){
+          const dx=X[i][0]-mu[k][0], dy=X[i][1]-mu[k][1];
+          const d=dx*dx+dy*dy;
+          if (d<bestd){bestd=d; best=k;}
+        }
+        labels[i]=best;
+      }
+      let sums = Array.from({length:K},()=>[0,0,0]);
+      for (let i=0;i<X.length;i++){
+        const k=labels[i];
+        sums[k][0]+=X[i][0]; sums[k][1]+=X[i][1]; sums[k][2]+=1;
+      }
+      for (let k=0;k<K;k++){
+        if (sums[k][2]>0) mu[k]=[sums[k][0]/sums[k][2], sums[k][1]/sums[k][2]];
+      }
+    }
+    let inertia=0;
+    for (let i=0;i<X.length;i++){
+      const k=labels[i];
+      const dx=X[i][0]-mu[k][0], dy=X[i][1]-mu[k][1];
+      inertia += dx*dx + dy*dy;
+    }
+    return {labels, mu, inertia};
+  }
+
+  function makeTraces(K){
+    const fit = kmeans(K);
+    const traces = [];
+    for (let k=0;k<K;k++){
+      const xs=[], ys=[];
+      for (let i=0;i<X.length;i++) if (fit.labels[i]===k){xs.push(X[i][0]); ys.push(X[i][1]);}
+      traces.push({x:xs,y:ys,mode:'markers',type:'scatter',name:'cluster '+(k+1),marker:{size:7,opacity:0.72}});
+    }
+    traces.push({x:fit.mu.map(v=>v[0]), y:fit.mu.map(v=>v[1]), mode:'markers', type:'scatter', name:'centroids', marker:{size:16, symbol:'x', line:{width:3}}});
+    return {traces, inertia:fit.inertia};
+  }
+
+  const steps=[];
+  for (let K=1;K<=6;K++){
+    const obj = makeTraces(K);
+    steps.push({label:String(K), method:'update', args:[{x:obj.traces.map(t=>t.x), y:obj.traces.map(t=>t.y), marker:obj.traces.map(t=>t.marker), name:obj.traces.map(t=>t.name)}, {title:'K-means clustering with K = '+K+'; inertia = '+obj.inertia.toFixed(2)}]});
+  }
+  const init = makeTraces(3);
+  Plotly.newPlot(div, init.traces, {
+    title:'K-means clustering with K = 3; inertia = '+init.inertia.toFixed(2),
+    xaxis:{title:'feature 1', zeroline:false},
+    yaxis:{title:'feature 2', zeroline:false, scaleanchor:'x'},
+    margin:{t:70,l:50,r:20,b:45},
+    sliders:[{active:2, currentvalue:{prefix:'K = '}, steps:steps}]
+  }, {responsive:true, displayModeBar:false});
+})();
+</script>
+</main></body></html>

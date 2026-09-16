@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: threshold and confusion matrix</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch11-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-threshold-and-confusion-matrix" id="interactive-example-1-threshold-and-confusion-matrix"> Interactive example 1: threshold and confusion matrix</h2>
+<p>The next interactive uses fixed positive and negative score distributions. Move the threshold to see how the confusion matrix changes.</p>
+<div class="ml-interactive">
+<div id="threshold-confusion-plot" style="width:100%;height:520px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr;gap:0.5rem;align-items:center;">
+<p><label>Classification threshold t: <span id="threshold-confusion-value">0.50</span> <input id="threshold-confusion-slider" type="range" min="0.01" max="0.99" step="0.01" value="0.50"> </label></p>
+</div>
+<div id="threshold-confusion-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  const posScores = [0.95,0.92,0.90,0.88,0.86,0.83,0.80,0.78,0.75,0.73,0.70,0.66,0.63,0.60,0.56,0.53,0.48,0.44,0.40,0.32];
+  const negScores = [0.74,0.68,0.61,0.58,0.52,0.47,0.43,0.38,0.34,0.30,0.27,0.24,0.20,0.18,0.15,0.12,0.09,0.07,0.05,0.03];
+  function counts(t){
+    let TP=0,FN=0,FP=0,TN=0;
+    posScores.forEach(s => { if(s>=t) TP++; else FN++; });
+    negScores.forEach(s => { if(s>=t) FP++; else TN++; });
+    return {TP,FN,FP,TN};
+  }
+  function metricText(c){
+    const acc = (c.TP+c.TN)/(c.TP+c.TN+c.FP+c.FN);
+    const rec = c.TP/(c.TP+c.FN || 1);
+    const prec = c.TP/(c.TP+c.FP || 1);
+    const spec = c.TN/(c.TN+c.FP || 1);
+    return `TP=${c.TP}, FN=${c.FN}, FP=${c.FP}, TN=${c.TN} | Accuracy=${acc.toFixed(3)}, Recall=${rec.toFixed(3)}, Precision=${prec.toFixed(3)}, Specificity=${spec.toFixed(3)}`;
+  }
+  function histogram(scores, start, end, bins){
+    const h = new Array(bins).fill(0);
+    scores.forEach(s => {
+      let k = Math.floor((s-start)/(end-start)*bins);
+      k = Math.max(0, Math.min(bins-1, k));
+      h[k] += 1;
+    });
+    const xs = [];
+    for(let i=0;i<bins;i++) xs.push(start+(i+0.5)*(end-start)/bins);
+    return {xs, h};
+  }
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const t = Number(document.getElementById('threshold-confusion-slider').value);
+    document.getElementById('threshold-confusion-value').textContent = t.toFixed(2);
+    const c = counts(t);
+    document.getElementById('threshold-confusion-summary').textContent = metricText(c);
+    const hp = histogram(posScores,0,1,20);
+    const hn = histogram(negScores,0,1,20);
+    const data = [
+      {x:hn.xs, y:hn.h, type:'bar', name:'Actual negative scores', opacity:0.65, xaxis:'x', yaxis:'y'},
+      {x:hp.xs, y:hp.h, type:'bar', name:'Actual positive scores', opacity:0.65, xaxis:'x', yaxis:'y'},
+      {x:[t,t], y:[0,6], type:'scatter', mode:'lines', name:'threshold', line:{dash:'dash', width:3}, xaxis:'x', yaxis:'y'},
+      {
+        z:[[c.TP,c.FN],[c.FP,c.TN]],
+        x:['Predicted 1','Predicted 0'],
+        y:['Actual 1','Actual 0'],
+        type:'heatmap',
+        text:[[String(c.TP),String(c.FN)],[String(c.FP),String(c.TN)]],
+        texttemplate:'%{text}',
+        showscale:false,
+        xaxis:'x2', yaxis:'y2', name:'Confusion matrix'
+      }
+    ];
+    const layout = {
+      title:'Threshold changes predicted labels and confusion counts',
+      barmode:'overlay',
+      grid:{rows:1, columns:2, pattern:'independent'},
+      xaxis:{title:'Score', range:[0,1]},
+      yaxis:{title:'Count'},
+      xaxis2:{title:'Predicted label'},
+      yaxis2:{title:'Actual label'},
+      margin:{t:60}
+    };
+    Plotly.react('threshold-confusion-plot', data, layout, {responsive:true});
+  }
+  document.getElementById('threshold-confusion-slider').addEventListener('input', update);
+  update();
+})();
+</script>
+</div>
+<p>This example shows why the same score model can produce different operational behavior. A low threshold catches more positives but may create more false positives. A high threshold reduces false positives but may miss actual positives.</p>
+</main></body></html>

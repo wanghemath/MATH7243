@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: how \(K\)-fold cross-validation rotates validation sets</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch13-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-how-k-fold-cross-validation-rotates-validation-sets" id="interactive-example-2-how-k-fold-cross-validation-rotates-validation-sets"> Interactive example 2: how <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span></span>-fold cross-validation rotates validation sets</h2>
+<p>Use the slider to choose the active fold. The highlighted fold is the validation set; all other folds form the training set.</p>
+<div class="ml-interactive">
+<div id="kfold-plot" style="width:100%;height:420px;">
+
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+<p><label>Number of folds K: <span id="kfold-k-value">5</span> <input id="kfold-k-slider" type="range" min="2" max="10" step="1" value="5"> </label> <label>Validation fold: <span id="kfold-active-value">1</span> <input id="kfold-active-slider" type="range" min="1" max="5" step="1" value="1"> </label></p>
+</div>
+<div id="kfold-summary" style="font-weight:600;margin-top:0.5rem;">
+
+</div>
+<script>
+(function(){
+  const n = 60;
+  const xs = Array.from({length:n}, (_,i)=>i+1);
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const K = Number(document.getElementById('kfold-k-slider').value);
+    const activeSlider = document.getElementById('kfold-active-slider');
+    activeSlider.max = K;
+    let active = Math.min(Number(activeSlider.value), K);
+    activeSlider.value = active;
+    document.getElementById('kfold-k-value').textContent = K;
+    document.getElementById('kfold-active-value').textContent = active;
+    const folds = xs.map((_,i)=> i % K + 1);
+    const trainX=[], trainY=[], valX=[], valY=[];
+    for(let i=0;i<n;i++){
+      if(folds[i]===active){ valX.push(xs[i]); valY.push(1); }
+      else { trainX.push(xs[i]); trainY.push(0); }
+    }
+    const data = [
+      {x:trainX,y:trainY,mode:'markers',name:'training observations',marker:{size:11}},
+      {x:valX,y:valY,mode:'markers',name:'validation fold',marker:{size:13,symbol:'diamond'}}
+    ];
+    const layout = {margin:{l:50,r:20,t:45,b:45},title:'K-fold cross-validation split',xaxis:{title:'observation index'},yaxis:{title:'role',tickvals:[0,1],ticktext:['train','validate'],range:[-0.6,1.6]},legend:{orientation:'h'}};
+    Plotly.react('kfold-plot',data,layout,{responsive:true});
+    document.getElementById('kfold-summary').textContent = `Fold ${active} is used for validation; approximately ${Math.round(n*(K-1)/K)} observations are used for training and ${Math.round(n/K)} for validation.`;
+  }
+  document.getElementById('kfold-k-slider').addEventListener('input',update);
+  document.getElementById('kfold-active-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

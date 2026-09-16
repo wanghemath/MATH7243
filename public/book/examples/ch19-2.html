@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: positional encoding</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch19-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-positional-encoding" id="interactive-example-2-positional-encoding"> Interactive example 2: positional encoding</h2>
+<p>The next demonstration shows sinusoidal positional encoding curves for several dimensions. Low-frequency dimensions vary slowly; high-frequency dimensions vary quickly. Together, they give each position a structured coordinate representation.</p>
+<div class="ml-interactive">
+<div id="positional-encoding-demo" style="width:100%;max-width:950px;height:480px;">
+
+</div>
+<div style="max-width:950px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Model dimension d: <span id="pe-d-val">32</span><br> <input id="pe-d-slider" type="range" min="8" max="128" step="8" value="32" style="width:100%;"> </label> <label>Show frequency pair i: <span id="pe-i-val">2</span><br> <input id="pe-i-slider" type="range" min="0" max="15" step="1" value="2" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  function draw(){
+    const d=parseInt(document.getElementById('pe-d-slider').value);
+    let i=parseInt(document.getElementById('pe-i-slider').value);
+    const maxI=Math.max(0, Math.floor(d/2)-1);
+    if(i>maxI){i=maxI; document.getElementById('pe-i-slider').value=i;}
+    document.getElementById('pe-i-slider').max=maxI;
+    document.getElementById('pe-d-val').textContent=d;
+    document.getElementById('pe-i-val').textContent=i;
+    const t=[]; const sinv=[]; const cosv=[];
+    const denom=Math.pow(10000,(2*i)/d);
+    for(let pos=0;pos<=100;pos++){
+      t.push(pos);
+      sinv.push(Math.sin(pos/denom));
+      cosv.push(Math.cos(pos/denom));
+    }
+    const traces=[
+      {x:t,y:sinv,mode:'lines',name:'sin dimension '+(2*i)},
+      {x:t,y:cosv,mode:'lines',name:'cos dimension '+(2*i+1)}
+    ];
+    const layout={
+      title:'Sinusoidal positional encoding',
+      xaxis:{title:'position t'},
+      yaxis:{title:'encoding value',range:[-1.1,1.1]},
+      margin:{l:50,r:20,t:55,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('positional-encoding-demo',traces,layout,{responsive:true});
+  }
+  document.getElementById('pe-d-slider').addEventListener('input',draw);
+  document.getElementById('pe-i-slider').addEventListener('input',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: trainable parameter count</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch17-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-trainable-parameter-count" id="interactive-example-2-trainable-parameter-count"> Interactive example 2: trainable parameter count</h2>
+<p>Use the sliders to compare training only a head versus fine-tuning more layers.</p>
+<div id="ch17-param-demo" class="ml-interactive interactive-block" style="border:1px solid #ddd; border-radius:10px; padding:1rem; margin:1rem 0;">
+<div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center;">
+<label>Embedding dimension m: <input id="ch17-m" type="range" min="64" max="2048" step="64" value="512"></label>
+<span id="ch17-m-value">512</span>
+<label>Classes K: <input id="ch17-k" type="range" min="2" max="20" step="1" value="4"></label>
+<span id="ch17-k-value">4</span>
+<label>Unfrozen backbone params: <input id="ch17-backbone" type="range" min="0" max="12000000" step="500000" value="0"></label>
+<span id="ch17-backbone-value">0</span>
+</div>
+<div id="ch17-param-plot" style="height:380px;">
+
+</div>
+</div>
+<script>
+(function(){
+  function fmt(x){ return x.toLocaleString('en-US'); }
+  function draw(){
+    if(typeof Plotly === 'undefined') { setTimeout(draw, 100); return; }
+    const m = parseInt(document.getElementById('ch17-m').value);
+    const k = parseInt(document.getElementById('ch17-k').value);
+    const b = parseInt(document.getElementById('ch17-backbone').value);
+    document.getElementById('ch17-m-value').textContent = fmt(m);
+    document.getElementById('ch17-k-value').textContent = fmt(k);
+    document.getElementById('ch17-backbone-value').textContent = fmt(b);
+    const head = k*(m+1);
+    const total = head+b;
+    const data = [{
+      x:['new head','unfrozen backbone','total trainable'],
+      y:[head,b,total],
+      type:'bar',
+      text:[fmt(head),fmt(b),fmt(total)],
+      textposition:'auto'
+    }];
+    const layout = {
+      title:'Trainable parameter count in transfer learning',
+      yaxis:{title:'parameters', type:'log', rangemode:'tozero'},
+      margin:{t:45,l:65,r:20,b:70}
+    };
+    Plotly.react('ch17-param-plot', data, layout, {responsive:true});
+  }
+  ['ch17-m','ch17-k','ch17-backbone'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', draw);
+  });
+  draw();
+})();
+</script>
+</main></body></html>

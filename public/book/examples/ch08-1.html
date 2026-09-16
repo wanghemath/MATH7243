@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: sigmoid and threshold</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch08-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-sigmoid-and-threshold" id="interactive-example-1-sigmoid-and-threshold"> Interactive example 1: sigmoid and threshold</h2>
+<p>The following interactive block uses Plotly from the global book header. It does <strong>not</strong> load Plotly.js again. Move the threshold slider to see how the same probability model gives different classification rules.</p>
+<div id="ch08-sigmoid-controls" class="interactive-panel">
+<p><label for="ch08-threshold">Classification threshold: <span id="ch08-threshold-value">0.50</span></label> <input id="ch08-threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.50" style="width:100%;"></p>
+</div>
+<div id="ch08-sigmoid-plot" style="width:100%;height:520px;">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const plot = document.getElementById("ch08-sigmoid-plot");
+    const slider = document.getElementById("ch08-threshold");
+    const value = document.getElementById("ch08-threshold-value");
+    if(!plot || !window.Plotly){ if(plot){ plot.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; } return; }
+
+    const z = [];
+    for(let t=-8; t<=8.001; t+=0.05){ z.push(t); }
+    const sigmoid = z.map(v => 1/(1+Math.exp(-v)));
+
+    function logit(p){ return Math.log(p/(1-p)); }
+
+    function draw(){
+      const tau = parseFloat(slider.value);
+      value.textContent = tau.toFixed(2);
+      const ztau = logit(tau);
+      const class0x = z.filter(v => v < ztau);
+      const class0y = class0x.map(v => 1/(1+Math.exp(-v)));
+      const class1x = z.filter(v => v >= ztau);
+      const class1y = class1x.map(v => 1/(1+Math.exp(-v)));
+
+      Plotly.react(plot, [
+        {x:z, y:sigmoid, mode:"lines", type:"scatter", name:"p = sigmoid(z)", line:{width:3}},
+        {x:class0x, y:class0y, mode:"markers", type:"scatter", name:"predict 0", marker:{size:5}},
+        {x:class1x, y:class1y, mode:"markers", type:"scatter", name:"predict 1", marker:{size:5}},
+        {x:[-8,8], y:[tau,tau], mode:"lines", type:"scatter", name:"threshold", line:{dash:"dash"}},
+        {x:[ztau,ztau], y:[0,1], mode:"lines", type:"scatter", name:"logit(threshold)", line:{dash:"dot"}}
+      ], {
+        title:"Sigmoid probability and classification threshold",
+        xaxis:{title:"linear score z = θᵀx", zeroline:true},
+        yaxis:{title:"P(Y = 1 | X = x)", range:[-0.02,1.02]},
+        margin:{t:50,l:60,r:20,b:55},
+        legend:{orientation:"h"}
+      }, {responsive:true});
+    }
+    slider.addEventListener("input", draw);
+    draw();
+  });
+})();
+</script>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Changing the threshold does not change the fitted logistic regression model. It changes the decision rule built from the fitted probabilities.</p>
+</div>
+</div>
+</main></body></html>

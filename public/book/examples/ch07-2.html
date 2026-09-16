@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: ridge versus LASSO geometry</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch07-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-ridge-versus-lasso-geometry" id="interactive-example-2-ridge-versus-lasso-geometry"> Interactive example 2: ridge versus LASSO geometry</h2>
+<p>This visualization shows level curves of a least-squares loss together with an <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span> ball and an <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">L^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> ball. The <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">L^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> ball has corners on the coordinate axes, which explains why LASSO often produces sparse solutions.</p>
+<div id="ch07-geometry-controls" class="interactive-panel">
+<p><label for="ch07-radius">Constraint radius: <span id="ch07-radius-value">1.50</span></label> <input id="ch07-radius" type="range" min="0.35" max="3.0" step="0.05" value="1.5"></p>
+</div>
+<div id="ch07-geometry-plot" style="height:520px;">
+
+</div>
+<script>
+(function(){
+  function ellipse(a,b,c){
+    const x0=2.1, y0=1.1;
+    const pts=[];
+    for(let k=0;k<240;k++){
+      const t=2*Math.PI*k/239;
+      const x=x0+a*Math.cos(t)*Math.cos(c)-b*Math.sin(t)*Math.sin(c);
+      const y=y0+a*Math.cos(t)*Math.sin(c)+b*Math.sin(t)*Math.cos(c);
+      pts.push([x,y]);
+    }
+    return pts;
+  }
+  function update(){
+    const r=parseFloat(document.getElementById('ch07-radius').value);
+    document.getElementById('ch07-radius-value').textContent=r.toFixed(2);
+    const theta=Array.from({length:241},(_,i)=>2*Math.PI*i/240);
+    const l2x=theta.map(t=>r*Math.cos(t));
+    const l2y=theta.map(t=>r*Math.sin(t));
+    const l1x=[r,0,-r,0,r];
+    const l1y=[0,r,0,-r,0];
+    const e1=ellipse(0.75,0.30,-0.65), e2=ellipse(1.25,0.50,-0.65), e3=ellipse(1.80,0.72,-0.65);
+    const traces=[
+      {x:e1.map(p=>p[0]),y:e1.map(p=>p[1]),mode:'lines',name:'low loss contour'},
+      {x:e2.map(p=>p[0]),y:e2.map(p=>p[1]),mode:'lines',name:'medium loss contour'},
+      {x:e3.map(p=>p[0]),y:e3.map(p=>p[1]),mode:'lines',name:'high loss contour'},
+      {x:l2x,y:l2y,mode:'lines',name:'ridge constraint: L2 ball'},
+      {x:l1x,y:l1y,mode:'lines',name:'LASSO constraint: L1 ball'},
+      {x:[2.1],y:[1.1],mode:'markers',name:'unregularized optimum',marker:{size:10,symbol:'x'}},
+      {x:[r],y:[0],mode:'markers',name:'possible sparse LASSO point',marker:{size:10}}
+    ];
+    const layout={
+      title:'Constrained view: least-squares contours with L2 and L1 constraints',
+      xaxis:{title:'theta_1',zeroline:true,range:[-3.3,3.3]},
+      yaxis:{title:'theta_2',zeroline:true,range:[-3.3,3.3],scaleanchor:'x'},
+      margin:{t:60,r:20,b:60,l:60},
+      legend:{orientation:'h'}
+    };
+    if(window.Plotly){ Plotly.react('ch07-geometry-plot',traces,layout,{responsive:true}); }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    const s=document.getElementById('ch07-radius');
+    if(s){ s.addEventListener('input',update); update(); }
+  });
+})();
+</script>
+</main></body></html>

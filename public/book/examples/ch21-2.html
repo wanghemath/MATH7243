@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: regression smoothing</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch21-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-regression-smoothing" id="interactive-example-2-regression-smoothing"> Interactive example 2: regression smoothing</h2>
+<p>The following example shows <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span>-NN regression on noisy one-dimensional data. Small <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> follows noise. Large <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> oversmooths.</p>
+<div class="ml-interactive" id="knn-regression-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: k-NN regression smoothness</h3>
+    <p>Move the slider to change k. Observe how the fitted function changes.</p>
+  </div>
+  <div class="controls">
+    <label for="knn-reg-k-slider">k: <span id="knn-reg-k-value">7</span></label>
+    <input id="knn-reg-k-slider" type="range" min="1" max="31" step="2" value="7">
+  </div>
+  <div id="knn-regression-plot" style="width:100%;height:500px;"></div>
+</div>
+
+<script>
+(function(){
+  const xTrain = [];
+  const yTrain = [];
+  for(let i=0;i<45;i++){
+    const x = i/44*10;
+    const noise = 0.25*Math.sin(7*x) + 0.18*Math.cos(13*x);
+    const y = Math.sin(x) + 0.25*x/10 + noise;
+    xTrain.push(x); yTrain.push(y);
+  }
+  function knnPredict(x,k){
+    const arr = xTrain.map((a,i)=>({d:Math.abs(x-a), y:yTrain[i]}));
+    arr.sort((u,v)=>u.d-v.d);
+    let s = 0;
+    for(let i=0;i<k;i++) s += arr[i].y;
+    return s/k;
+  }
+  function draw(){
+    const k = parseInt(document.getElementById('knn-reg-k-slider').value);
+    document.getElementById('knn-reg-k-value').innerText = k;
+    const xs = [], pred = [], truth = [];
+    for(let i=0;i<250;i++){
+      const x = i/249*10;
+      xs.push(x);
+      pred.push(knnPredict(x,k));
+      truth.push(Math.sin(x) + 0.25*x/10);
+    }
+    const traceData = {x:xTrain, y:yTrain, mode:'markers', type:'scatter', name:'training data', marker:{size:7}};
+    const tracePred = {x:xs, y:pred, mode:'lines', type:'scatter', name:'k-NN fit', line:{width:3}};
+    const traceTruth = {x:xs, y:truth, mode:'lines', type:'scatter', name:'true signal', line:{dash:'dash', width:2}};
+    Plotly.react('knn-regression-plot', [traceData, tracePred, traceTruth], {
+      margin:{l:50,r:20,t:20,b:50},
+      xaxis:{title:'x'}, yaxis:{title:'y'},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('knn-reg-k-slider').addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

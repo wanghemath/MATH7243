@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: cross-entropy and gradient descent</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch08-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-cross-entropy-and-gradient-descent" id="interactive-example-3-cross-entropy-and-gradient-descent"> Interactive example 3: cross-entropy and gradient descent</h2>
+<p>The next demonstration uses a one-feature logistic regression model</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><msub><mi>θ</mi><mn>1</mn></msub><mi>x</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+P(Y=1\mid X=x)=\sigma(\theta_0+\theta_1x).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></span></p>
+<p>The plot shows the cross-entropy loss surface and the path of gradient descent.</p>
+<div id="ch08-gd-controls" class="interactive-panel">
+<p><label for="ch08-alpha">Learning rate <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span>: <span id="ch08-alpha-value">0.40</span></label> <input id="ch08-alpha" type="range" min="0.05" max="1.20" step="0.05" value="0.40" style="width:100%;"> <label for="ch08-iter">Iterations: <span id="ch08-iter-value">20</span></label> <input id="ch08-iter" type="range" min="1" max="80" step="1" value="20" style="width:100%;"></p>
+</div>
+<div id="ch08-gd-plot" style="width:100%;height:560px;">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const plot = document.getElementById("ch08-gd-plot");
+    const alphaSlider = document.getElementById("ch08-alpha");
+    const iterSlider = document.getElementById("ch08-iter");
+    const alphaValue = document.getElementById("ch08-alpha-value");
+    const iterValue = document.getElementById("ch08-iter-value");
+    if(!plot || !window.Plotly){ if(plot){ plot.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; } return; }
+
+    const x = [-3.0,-2.5,-2.0,-1.6,-1.1,-0.7,-0.2,0.3,0.8,1.1,1.5,1.9,2.3,2.8,3.2];
+    const y = [0,0,0,0,0,0,0,1,0,1,1,1,1,1,1];
+
+    function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+    function softplus(z){ return Math.log1p(Math.exp(-Math.abs(z))) + Math.max(z,0); }
+    function loss(b0,b1){
+      let s = 0;
+      for(let i=0;i<x.length;i++){
+        const z = b0 + b1*x[i];
+        s += softplus(z) - y[i]*z;
+      }
+      return s/x.length;
+    }
+    function grad(b0,b1){
+      let g0=0, g1=0;
+      for(let i=0;i<x.length;i++){
+        const p = sigmoid(b0 + b1*x[i]);
+        const r = p - y[i];
+        g0 += r;
+        g1 += r*x[i];
+      }
+      return [g0/x.length, g1/x.length];
+    }
+
+    const b0Grid = [];
+    const b1Grid = [];
+    for(let v=-4; v<=4.001; v+=0.2){ b0Grid.push(v); }
+    for(let v=-1; v<=5.001; v+=0.2){ b1Grid.push(v); }
+    const Z = [];
+    for(let j=0;j<b1Grid.length;j++){
+      const row = [];
+      for(let i=0;i<b0Grid.length;i++) row.push(loss(b0Grid[i], b1Grid[j]));
+      Z.push(row);
+    }
+
+    function draw(){
+      const alpha = parseFloat(alphaSlider.value);
+      const nIter = parseInt(iterSlider.value);
+      alphaValue.textContent = alpha.toFixed(2);
+      iterValue.textContent = nIter.toString();
+
+      let b0 = -3.2;
+      let b1 = 0.2;
+      const path0 = [b0];
+      const path1 = [b1];
+      const pathLoss = [loss(b0,b1)];
+      for(let t=0;t<nIter;t++){
+        const g = grad(b0,b1);
+        b0 -= alpha*g[0];
+        b1 -= alpha*g[1];
+        path0.push(b0);
+        path1.push(b1);
+        pathLoss.push(loss(b0,b1));
+      }
+
+      Plotly.react(plot, [
+        {x:b0Grid, y:b1Grid, z:Z, type:"contour", name:"cross-entropy", contours:{showlabels:true}, showscale:true},
+        {x:path0, y:path1, mode:"lines+markers", type:"scatter", name:"gradient descent path", marker:{size:6}},
+        {x:[path0[path0.length-1]], y:[path1[path1.length-1]], mode:"markers", type:"scatter", name:"current iterate", marker:{size:12, symbol:"star"}}
+      ], {
+        title:"Gradient descent on logistic cross-entropy",
+        xaxis:{title:"θ₀"},
+        yaxis:{title:"θ₁"},
+        margin:{t:50,l:55,r:20,b:55},
+        legend:{orientation:"h"}
+      }, {responsive:true});
+    }
+    alphaSlider.addEventListener("input", draw);
+    iterSlider.addEventListener("input", draw);
+    draw();
+  });
+})();
+</script>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For this convex problem, gradient descent should move toward a global minimizer when the learning rate is reasonable. If the learning rate is too large, the path can become unstable.</p>
+</div>
+</div>
+</main></body></html>

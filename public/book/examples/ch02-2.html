@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: feature scaling</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch02-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-feature-scaling" id="interactive-example-2-feature-scaling"> Interactive example 2: feature scaling</h2>
+<p>The next block shows why scaling matters. A feature with a large numerical scale can dominate Euclidean distance and gradient-based optimization.</p>
+<div id="ch02-scaling-demo" class="ml-interactive">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  function rng(seed){ let x = Math.sin(seed) * 10000; return x - Math.floor(x); }
+  function normal(seed){ let u = rng(seed) + 1e-9, v = rng(seed+300) + 1e-9; return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  ready(function(){
+    const el = document.getElementById("ch02-scaling-demo");
+    if(!el) return;
+    if(!window.Plotly){ el.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; return; }
+    el.innerHTML = '<div class="ml-controls"><strong>Feature scaling:</strong> <select class="mode"><option value="raw">raw features</option><option value="scaled">standardized features</option></select><span class="readout"></span></div><div class="ml-plot" style="height:360px;"></div>';
+    const mode = el.querySelector(".mode");
+    const readout = el.querySelector(".readout");
+    const plot = el.querySelector(".ml-plot");
+    const n = 90;
+    const sqft=[], age=[], cls=[];
+    for(let i=0;i<n;i++){
+      const a = normal(i+1);
+      const b = normal(i+400);
+      sqft.push(2500 + 850*a);
+      age.push(50 + 25*b);
+      cls.push((0.0012*(sqft[i]-2500) - 0.035*(age[i]-50) + normal(i+800)*0.6 > 0) ? 1 : 0);
+    }
+    function mean(arr){ return arr.reduce((s,v)=>s+v,0)/arr.length; }
+    function sd(arr){ const m=mean(arr); return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/(arr.length-1)); }
+    const ms=mean(sqft), ss=sd(sqft), ma=mean(age), sa=sd(age);
+    function draw(){
+      const scaled = mode.value === "scaled";
+      const x = scaled ? sqft.map(v=>(v-ms)/ss) : sqft;
+      const y = scaled ? age.map(v=>(v-ma)/sa) : age;
+      readout.textContent = scaled ? " mean 0, standard deviation 1" : " square feet dominates the raw scale";
+      Plotly.react(plot, [
+        {x:x.filter((_,i)=>cls[i]===0), y:y.filter((_,i)=>cls[i]===0), mode:"markers", name:"class 0"},
+        {x:x.filter((_,i)=>cls[i]===1), y:y.filter((_,i)=>cls[i]===1), mode:"markers", name:"class 1"}
+      ], {
+        margin:{l:55,r:20,t:35,b:50},
+        title: scaled ? "Standardized feature space" : "Raw feature space",
+        xaxis:{title: scaled ? "standardized square feet" : "square feet"},
+        yaxis:{title: scaled ? "standardized age" : "age"},
+        font:{family:"system-ui, -apple-system, Segoe UI, sans-serif"}
+      }, {responsive:true});
+    }
+    mode.addEventListener("change", draw);
+    draw();
+  });
+})();
+</script>
+</main></body></html>

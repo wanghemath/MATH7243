@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: covariance geometry and Mahalanobis distance</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch10-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-covariance-geometry-and-mahalanobis-distance" id="interactive-example-3-covariance-geometry-and-mahalanobis-distance"> Interactive example 3: covariance geometry and Mahalanobis distance</h2>
+<p>This interactive shows how covariance correlation changes Gaussian contours and Mahalanobis distance.</p>
+<div class="ml-interactive">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center;">
+<p><label>Correlation rho: <span id="cov-rho-display">0.00</span><input id="cov-rho-slider" type="range" min="-0.90" max="0.90" step="0.01" value="0.00"></label> <label>Test point x1: <span id="cov-x-display">1.50</span><input id="cov-x-slider" type="range" min="-3" max="3" step="0.05" value="1.50"></label></p>
+</div>
+<div id="cov-mahalanobis" style="width:100%;height:540px;">
+
+</div>
+<script>
+(function(){
+  function inv2(S){
+    const a=S[0][0], b=S[0][1], c=S[1][0], d=S[1][1];
+    const det=a*d-b*c;
+    return [[d/det,-b/det],[-c/det,a/det]];
+  }
+  function quad(x,S){
+    const I=inv2(S);
+    return x[0]*(I[0][0]*x[0]+I[0][1]*x[1])+x[1]*(I[1][0]*x[0]+I[1][1]*x[1]);
+  }
+  function linspace(a,b,n){const arr=[]; for(let i=0;i<n;i++) arr.push(a+(b-a)*i/(n-1)); return arr;}
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const rho=parseFloat(document.getElementById('cov-rho-slider').value);
+    const x0=parseFloat(document.getElementById('cov-x-slider').value);
+    document.getElementById('cov-rho-display').innerText=rho.toFixed(2);
+    document.getElementById('cov-x-display').innerText=x0.toFixed(2);
+    const S=[[1.0,rho],[rho,1.0]];
+    const xs=linspace(-3,3,90), ys=linspace(-3,3,90), z=[];
+    for(let j=0;j<ys.length;j++){
+      const row=[];
+      for(let i=0;i<xs.length;i++) row.push(quad([xs[i],ys[j]],S));
+      z.push(row);
+    }
+    const d2=quad([x0,1.0],S);
+    const traces=[
+      {x:xs,y:ys,z:z,type:'contour',name:'Mahalanobis contours',contours:{coloring:'lines'},showscale:false},
+      {x:[0],y:[0],mode:'markers+text',name:'mean',text:['mu'],textposition:'top center',marker:{size:12}},
+      {x:[x0],y:[1.0],mode:'markers+text',name:'test point',text:[`d_M^2=${d2.toFixed(2)}`],textposition:'top center',marker:{size:12}}
+    ];
+    const layout={
+      title:'Covariance changes geometry: Mahalanobis contours',
+      xaxis:{title:'x1',range:[-3,3]},
+      yaxis:{title:'x2',range:[-3,3],scaleanchor:'x'},
+      margin:{t:50,l:55,r:20,b:50},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('cov-mahalanobis',traces,layout,{responsive:true});
+  }
+  document.getElementById('cov-rho-slider').addEventListener('input',update);
+  document.getElementById('cov-x-slider').addEventListener('input',update);
+  update();
+})();
+</script>
+</div>
+</main></body></html>

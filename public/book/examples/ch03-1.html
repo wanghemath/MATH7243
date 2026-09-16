@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 1: norm geometry</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch03-1"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-1-norm-geometry" id="interactive-example-1-norm-geometry"> Interactive example 1: norm geometry</h2>
+<p>The shape of the unit ball depends on the norm. This interactive block uses Plotly from the global book header. It does <strong>not</strong> load Plotly.js again.</p>
+<div id="ch03-norm-demo" class="ml-interactive">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const el = document.getElementById("ch03-norm-demo");
+    if(!el) return;
+    if(!window.Plotly){ el.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; return; }
+    el.innerHTML = '<div class="ml-controls"><strong>Unit ball:</strong> <label>p <select class="p"><option value="1">1</option><option value="1.5">1.5</option><option value="2" selected>2</option><option value="4">4</option><option value="10">10</option><option value="Infinity">infinity</option></select></label><span class="readout"></span></div><div class="ml-plot" style="height:380px;"></div>';
+    const pSelect = el.querySelector(".p");
+    const readout = el.querySelector(".readout");
+    const plot = el.querySelector(".ml-plot");
+    function boundary(p){
+      const xs=[], ys=[];
+      const m = 500;
+      for(let i=0;i<=m;i++){
+        const t = 2*Math.PI*i/m;
+        const c = Math.cos(t), s = Math.sin(t);
+        let r;
+        if(p === Infinity){ r = 1 / Math.max(Math.abs(c), Math.abs(s)); }
+        else { r = Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(s), p), -1/p); }
+        xs.push(r*c); ys.push(r*s);
+      }
+      return {xs, ys};
+    }
+    function draw(){
+      const val = pSelect.value;
+      const p = val === "Infinity" ? Infinity : parseFloat(val);
+      const b = boundary(p);
+      readout.textContent = `  points satisfying ||x||_${val} = 1`;
+      Plotly.react(plot, [
+        {x:b.xs, y:b.ys, mode:"lines", name:`p=${val}`, fill:"toself"},
+        {x:[0], y:[0], mode:"markers", name:"origin"}
+      ], {
+        margin:{l:45,r:20,t:35,b:45},
+        title:"Unit balls for different norms",
+        xaxis:{title:"x_1", range:[-1.4,1.4], zeroline:true},
+        yaxis:{title:"x_2", range:[-1.4,1.4], scaleanchor:"x", scaleratio:1, zeroline:true},
+        font:{family:"system-ui, -apple-system, Segoe UI, sans-serif"}
+      }, {responsive:true});
+    }
+    pSelect.addEventListener("change", draw);
+    draw();
+  });
+})();
+</script>
+<section id="questions-to-ask" class="level3">
+<h3 class="anchored" data-anchor-id="questions-to-ask"> Questions to ask</h3>
+<ul>
+<li>Which norm produces the diamond-shaped unit ball?</li>
+<li>Why might an <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">ℓ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\ell_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> penalty encourage sparse coefficients?</li>
+<li>Why can distance-based algorithms behave differently after feature scaling?</li>
+</ul>
+</section>
+</main></body></html>

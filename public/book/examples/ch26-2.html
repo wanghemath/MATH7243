@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: responsibility surface</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch26-2"><main class="book-reader">
+<h3 class="anchored" data-anchor-id="interactive-example-2-responsibility-surface"> Interactive example 2: responsibility surface</h3>
+<p>The next module shows the posterior probability <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>z</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(z=1\mid x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span> for a two-component Gaussian mixture. Move the slider to change how separated the two Gaussian means are.</p>
+<div id="ch26-responsibility-demo" class="ml-interactive" style="width:100%;max-width:900px;min-height:580px;">
+<label for="ch26-responsibility-sep"><strong>Mean separation:</strong></label> <input id="ch26-responsibility-sep" type="range" min="0.5" max="5" step="0.1" value="2.6" style="width:60%;"> <span id="ch26-responsibility-value">2.6</span>
+<div id="ch26-responsibility-plot" style="width:100%;height:520px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch26-responsibility-demo');
+  const div = document.getElementById('ch26-responsibility-plot');
+  const slider = document.getElementById('ch26-responsibility-sep');
+  const value = document.getElementById('ch26-responsibility-value');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check the global Plotly header include.</p>';
+    return;
+  }
+
+  function gaussian2(x, y, mx, my, sx, sy, rho){
+    const X = (x-mx)/sx;
+    const Y = (y-my)/sy;
+    const z = (X*X - 2*rho*X*Y + Y*Y)/(2*(1-rho*rho));
+    return Math.exp(-z)/(2*Math.PI*sx*sy*Math.sqrt(1-rho*rho));
+  }
+
+  const xs = [], ys = [];
+  for (let i=0;i<=80;i++) xs.push(-5 + 10*i/80);
+  for (let j=0;j<=80;j++) ys.push(-4 + 8*j/80);
+
+  function draw(){
+    const sep = Number(slider.value);
+    value.textContent = sep.toFixed(1);
+    const z = [];
+    for (let j=0;j<ys.length;j++){
+      const row = [];
+      for (let i=0;i<xs.length;i++){
+        const x = xs[i], y = ys[j];
+        const p1 = 0.55*gaussian2(x,y,-sep/2,0,1.1,0.75,0.45);
+        const p2 = 0.45*gaussian2(x,y, sep/2,0,1.0,1.2,-0.25);
+        row.push(p1/(p1+p2));
+      }
+      z.push(row);
+    }
+    const traces = [
+      {x:xs, y:ys, z:z, type:'heatmap', colorbar:{title:'P(z=1|x)'}, zmin:0, zmax:1},
+      {x:[-sep/2, sep/2], y:[0,0], mode:'markers+text', type:'scatter', text:['mu1','mu2'], textposition:'top center', marker:{size:14, symbol:'x'}, name:'means'}
+    ];
+    Plotly.react(div, traces, {
+      title:'Posterior responsibility surface for component 1',
+      xaxis:{title:'feature 1'},
+      yaxis:{title:'feature 2', scaleanchor:'x'},
+      margin:{t:60,l:55,r:20,b:50}
+    }, {responsive:true, displayModeBar:false});
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

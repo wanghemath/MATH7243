@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: heteroscedasticity</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch06-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-heteroscedasticity" id="interactive-example-2-heteroscedasticity"> Interactive example 2: heteroscedasticity</h2>
+<p>Move the variance-growth slider to see how the same linear mean can produce residuals with nonconstant spread. The fitted line may estimate the conditional mean reasonably, but standard OLS uncertainty formulas become less reliable.</p>
+<div id="ch06-hetero-controls" class="interactive-panel">
+<p><label for="ch06-hetero">Variance growth: <span id="ch06-hetero-value">1.00</span></label> <input id="ch06-hetero" type="range" min="0" max="3" step="0.05" value="1" style="width:100%;"></p>
+</div>
+<div id="ch06-hetero-plot" style="width:100%;height:560px;">
+
+</div>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  ready(function(){
+    const plot = document.getElementById("ch06-hetero-plot");
+    const slider = document.getElementById("ch06-hetero");
+    const value = document.getElementById("ch06-hetero-value");
+    if(!plot || !window.Plotly){ if(plot){ plot.innerHTML = "<p>Plotly.js did not load. Check the global Plotly header.</p>"; } return; }
+
+    const x = [];
+    for(let i=0;i<70;i++){ x.push(0.5 + 9.5*i/69); }
+    const baseNoise = x.map((v,i) => Math.sin(2.7*v+i*0.13)*0.55 + Math.cos(5.1*v+i*0.09)*0.35);
+
+    function fitLine(x,y){
+      const n = x.length;
+      const mx = x.reduce((a,b)=>a+b,0)/n;
+      const my = y.reduce((a,b)=>a+b,0)/n;
+      let sxx = 0, sxy = 0;
+      for(let i=0;i<n;i++){ sxx += Math.pow(x[i]-mx,2); sxy += (x[i]-mx)*(y[i]-my); }
+      const b1 = sxy/sxx;
+      const b0 = my - b1*mx;
+      return [b0,b1];
+    }
+
+    function draw(){
+      const g = parseFloat(slider.value);
+      value.textContent = g.toFixed(2);
+      const y = x.map((v,i) => 3 + 2.1*v + baseNoise[i]*(0.4 + g*0.16*v));
+      const coef = fitLine(x,y);
+      const yhat = x.map(v => coef[0] + coef[1]*v);
+      const residuals = y.map((yy,i) => yy-yhat[i]);
+      const zero = yhat.map(v => 0);
+      Plotly.react(plot, [
+        {x:x, y:y, mode:"markers", type:"scatter", name:"data", xaxis:"x", yaxis:"y"},
+        {x:x, y:yhat, mode:"lines", type:"scatter", name:"linear fit", xaxis:"x", yaxis:"y"},
+        {x:yhat, y:residuals, mode:"markers", type:"scatter", name:"residuals", xaxis:"x2", yaxis:"y2"},
+        {x:yhat, y:zero, mode:"lines", type:"scatter", name:"zero line", xaxis:"x2", yaxis:"y2", showlegend:false}
+      ], {
+        title:"Heteroscedasticity: same linear mean, changing noise spread",
+        grid:{rows:1, columns:2, pattern:"independent"},
+        xaxis:{title:"x"}, yaxis:{title:"y"},
+        xaxis2:{title:"fitted value"}, yaxis2:{title:"residual"},
+        margin:{t:50,l:55,r:20,b:55},
+        legend:{orientation:"h"}
+      }, {responsive:true});
+    }
+    slider.addEventListener("input", draw);
+    draw();
+  });
+})();
+</script>
+</main></body></html>

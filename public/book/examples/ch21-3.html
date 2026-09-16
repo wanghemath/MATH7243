@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: curse of dimensionality</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch21-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-curse-of-dimensionality" id="interactive-example-3-curse-of-dimensionality"> Interactive example 3: curse of dimensionality</h2>
+<p>The plot shows the side length <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mi>α</mi><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">s=\alpha^{1/d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.888em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1/</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span></span> of a cube that captures fraction <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span> of the unit cube volume. Even for small <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span>, the side length becomes large as dimension grows.</p>
+<div class="ml-interactive" id="knn-curse-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: high-dimensional neighborhoods</h3>
+    <p>Choose the desired volume fraction. The required side length approaches 1 as dimension increases.</p>
+  </div>
+  <div class="controls">
+    <label for="knn-alpha-slider">Volume fraction alpha: <span id="knn-alpha-value">0.10</span></label>
+    <input id="knn-alpha-slider" type="range" min="0.01" max="0.50" step="0.01" value="0.10">
+  </div>
+  <div id="knn-curse-plot" style="width:100%;height:500px;"></div>
+</div>
+
+<script>
+(function(){
+  function draw(){
+    const alpha = parseFloat(document.getElementById('knn-alpha-slider').value);
+    document.getElementById('knn-alpha-value').innerText = alpha.toFixed(2);
+    const dims = [], side = [];
+    for(let d=1; d<=100; d++){
+      dims.push(d);
+      side.push(Math.pow(alpha, 1/d));
+    }
+    const trace = {x:dims, y:side, mode:'lines', type:'scatter', name:'required side length', line:{width:3}};
+    const traceRef = {x:[1,100], y:[1,1], mode:'lines', type:'scatter', name:'side length = 1', line:{dash:'dash'}};
+    Plotly.react('knn-curse-plot', [trace, traceRef], {
+      margin:{l:60,r:20,t:20,b:50},
+      xaxis:{title:'dimension d'}, yaxis:{title:'side length s', range:[0,1.05]},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('knn-alpha-slider').addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

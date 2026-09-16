@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: Laplace smoothing</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch20-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-laplace-smoothing" id="interactive-example-2-laplace-smoothing"> Interactive example 2: Laplace smoothing</h2>
+<p>Move the sliders to see how the smoothed probability changes when a word is rare, common, or unseen.</p>
+<div class="ml-interactive">
+<div id="nb-smoothing-demo" style="width:100%;max-width:950px;height:430px;">
+
+</div>
+<div style="max-width:950px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Word count <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{kj}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span>: <span id="nb-count-val">0</span><br> <input id="nb-count-slider" type="range" min="0" max="50" step="1" value="0" style="width:100%;"> </label> <label>Total class word count <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>k</mi><mo>⋅</mo></mrow></msub></mrow><annotation encoding="application/x-tex">C_{k\cdot}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mord mtight">⋅</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>: <span id="nb-total-val">100</span><br> <input id="nb-total-slider" type="range" min="20" max="500" step="10" value="100" style="width:100%;"> </label> <label>Vocabulary size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span></span>: <span id="nb-vocab-val">1000</span><br> <input id="nb-vocab-slider" type="range" min="50" max="5000" step="50" value="1000" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  function theta(c,total,p,alpha){ return (c+alpha)/(total+alpha*p); }
+  function draw(){
+    const c=parseFloat(document.getElementById('nb-count-slider').value);
+    const total=parseFloat(document.getElementById('nb-total-slider').value);
+    const p=parseFloat(document.getElementById('nb-vocab-slider').value);
+    document.getElementById('nb-count-val').textContent=c.toFixed(0);
+    document.getElementById('nb-total-val').textContent=total.toFixed(0);
+    document.getElementById('nb-vocab-val').textContent=p.toFixed(0);
+    const alphas=[];
+    for(let a=0.01;a<=5.0001;a+=0.05){ alphas.push(a); }
+    const probs=alphas.map(a=>theta(c,total,p,a));
+    const logprobs=probs.map(Math.log);
+    const mle=(c/total);
+    const traces=[
+      {x:alphas,y:probs,type:'scatter',mode:'lines',name:'smoothed probability'},
+      {x:alphas,y:alphas.map(()=>mle),type:'scatter',mode:'lines',name:'unsmoothed MLE',line:{dash:'dash'}},
+      {x:alphas,y:logprobs,type:'scatter',mode:'lines',name:'log probability',yaxis:'y2'}
+    ];
+    const layout={
+      title:'Laplace-smoothed word probability',
+      xaxis:{title:'smoothing alpha'},
+      yaxis:{title:'probability'},
+      yaxis2:{title:'log probability',overlaying:'y',side:'right'},
+      margin:{l:65,r:65,t:55,b:55},
+      legend:{orientation:'h'}
+    };
+    Plotly.react('nb-smoothing-demo',traces,layout,{responsive:true});
+  }
+  ['nb-count-slider','nb-total-slider','nb-vocab-slider'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

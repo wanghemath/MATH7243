@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: LSTM cell memory</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch18-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-lstm-cell-memory" id="interactive-example-3-lstm-cell-memory"> Interactive example 3: LSTM cell memory</h2>
+<p>The following demonstration shows a simplified scalar LSTM memory update</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><mi>f</mi><msub><mi>c</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>i</mi><mi>g</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+c_t=f c_{t-1}+ i g.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9028em;vertical-align:-0.2083em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord">.</span></span></span></span></span></span></p>
+<p>The forget gate <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span></span> controls memory retention. The input gate <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span></span> and candidate value <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span></span> control new writing.</p>
+<div class="ml-interactive">
+<div id="lstm-memory-demo" style="width:100%;max-width:900px;height:450px;">
+
+</div>
+<div style="max-width:900px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>forget f: <span id="f-val">0.85</span><br> <input id="f-slider" type="range" min="0" max="1" step="0.01" value="0.85" style="width:100%;"> </label> <label>input i: <span id="i-val">0.25</span><br> <input id="i-slider" type="range" min="0" max="1" step="0.01" value="0.25" style="width:100%;"> </label> <label>candidate g: <span id="g-val">0.60</span><br> <input id="g-slider" type="range" min="-1" max="1" step="0.01" value="0.60" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  function draw(){
+    const f=parseFloat(document.getElementById('f-slider').value);
+    const i=parseFloat(document.getElementById('i-slider').value);
+    const g=parseFloat(document.getElementById('g-slider').value);
+    document.getElementById('f-val').textContent=f.toFixed(2);
+    document.getElementById('i-val').textContent=i.toFixed(2);
+    document.getElementById('g-val').textContent=g.toFixed(2);
+    const T=35, t=[], c=[];
+    let current=0;
+    for(let k=0;k<T;k++){
+      t.push(k+1);
+      const pulse = (k<10 ? g : (k<22 ? -0.25*g : 0.15*g));
+      current = f*current + i*pulse;
+      c.push(current);
+    }
+    const trace={x:t,y:c,mode:'lines+markers',name:'cell state c_t'};
+    const layout={
+      title:'Simplified LSTM memory update',
+      xaxis:{title:'time step t'},
+      yaxis:{title:'cell state c_t'},
+      margin:{l:55,r:20,t:55,b:50}
+    };
+    Plotly.react('lstm-memory-demo',[trace],layout,{responsive:true});
+  }
+  ['f-slider','i-slider','g-slider'].forEach(id => document.getElementById(id).addEventListener('input',draw));
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

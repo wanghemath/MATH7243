@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: weak bridge and the Fiedler vector</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch27-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-weak-bridge-and-the-fiedler-vector" id="interactive-example-2-weak-bridge-and-the-fiedler-vector"> Interactive example 2: weak bridge and the Fiedler vector</h2>
+<p>The following small graph has two dense pairs of vertices connected by a bridge of weight <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span></span>. As <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span></span> decreases, the graph becomes closer to two disconnected components. The second eigenvector becomes closer to a two-cluster indicator.</p>
+<div id="ch27-fiedler-demo" class="ml-interactive" style="width:100%;max-width:950px;min-height:610px;">
+<label for="ch27-fiedler-bridge"><strong>Bridge weight <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span></span>:</strong></label> <input id="ch27-fiedler-bridge" type="range" min="0.02" max="2.00" step="0.02" value="0.30" style="width:55%;"> <span id="ch27-fiedler-bridge-value">0.30</span>
+<div id="ch27-fiedler-plot" style="width:100%;height:560px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch27-fiedler-demo');
+  const div = document.getElementById('ch27-fiedler-plot');
+  const slider = document.getElementById('ch27-fiedler-bridge');
+  const value = document.getElementById('ch27-fiedler-bridge-value');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check that assets/html/plotly-header.html is included once in _quarto.yml.</p>';
+    return;
+  }
+
+  function jacobiEigen(A){
+    const n = A.length;
+    let V = Array.from({length:n}, (_,i) => Array.from({length:n}, (_,j) => i===j ? 1 : 0));
+    let B = A.map(row => row.slice());
+    for (let iter=0; iter<80; iter++) {
+      let p=0, q=1, maxVal=Math.abs(B[0][1]);
+      for (let i=0; i<n; i++) {
+        for (let j=i+1; j<n; j++) {
+          const val = Math.abs(B[i][j]);
+          if (val > maxVal) {maxVal=val; p=i; q=j;}
+        }
+      }
+      if (maxVal < 1e-10) break;
+      const theta = 0.5 * Math.atan2(2*B[p][q], B[q][q]-B[p][p]);
+      const c = Math.cos(theta), s = Math.sin(theta);
+      for (let i=0; i<n; i++) {
+        const Bip = B[i][p], Biq = B[i][q];
+        B[i][p] = c*Bip - s*Biq;
+        B[i][q] = s*Bip + c*Biq;
+      }
+      for (let j=0; j<n; j++) {
+        const Bpj = B[p][j], Bqj = B[q][j];
+        B[p][j] = c*Bpj - s*Bqj;
+        B[q][j] = s*Bpj + c*Bqj;
+      }
+      for (let i=0; i<n; i++) {
+        const Vip = V[i][p], Viq = V[i][q];
+        V[i][p] = c*Vip - s*Viq;
+        V[i][q] = s*Vip + c*Viq;
+      }
+    }
+    const pairs = [];
+    for (let i=0; i<n; i++) pairs.push({lambda:B[i][i], vector:V.map(row => row[i])});
+    pairs.sort((a,b) => a.lambda-b.lambda);
+    return pairs;
+  }
+
+  function draw(){
+    const w = Number(slider.value);
+    value.textContent = w.toFixed(2);
+    const W = [
+      [0,1,0,0],
+      [1,0,w,0],
+      [0,w,0,1],
+      [0,0,1,0]
+    ];
+    const d = W.map(row => row.reduce((a,b) => a+b,0));
+    const L = W.map((row,i) => row.map((wij,j) => (i===j ? d[i] : 0) - wij));
+    const eig = jacobiEigen(L);
+    let f = eig[1].vector;
+    if (f[0] < 0) f = f.map(v => -v);
+
+    const nodeX = [0,1,2,3];
+    const nodeY = [0,0,0,0];
+    const edgeX = [0,1,null,1,2,null,2,3,null];
+    const edgeY = [0,0,null,0,0,null,0,0,null];
+    const widthBridge = 1 + 6*w/2;
+
+    const traces = [
+      {x:edgeX, y:edgeY, type:'scatter', mode:'lines', line:{width:2}, name:'within-pair edges', hoverinfo:'skip'},
+      {x:[1,2], y:[0,0], type:'scatter', mode:'lines', line:{width:widthBridge, dash:'dash'}, name:'bridge edge'},
+      {x:nodeX, y:nodeY, type:'scatter', mode:'markers+text', text:['1','2','3','4'], textposition:'top center',
+       marker:{size:26, color:f, colorscale:'RdBu', cmin:-1, cmax:1, showscale:true, colorbar:{title:'Fiedler'}}, name:'vertices'},
+      {x:[1,2,3,4], y:f, type:'bar', name:'Fiedler vector values', xaxis:'x2', yaxis:'y2'}
+    ];
+    Plotly.react(div, traces, {
+      title:'As the bridge weakens, the Fiedler vector separates the two sides',
+      grid:{rows:2, columns:1, pattern:'independent'},
+      xaxis:{title:'graph layout', range:[-0.5,3.5], zeroline:false},
+      yaxis:{range:[-0.6,0.8], showticklabels:false, zeroline:false},
+      xaxis2:{title:'vertex index'},
+      yaxis2:{title:'second eigenvector'},
+      annotations:[{text:'lambda_2 ≈ '+eig[1].lambda.toFixed(4), xref:'paper', yref:'paper', x:0.02, y:0.97, showarrow:false}],
+      margin:{t:70, r:35, b:55, l:55},
+      showlegend:true
+    }, {responsive:true});
+  }
+
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: convolution output-size calculator</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch16-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-convolution-output-size-calculator" id="interactive-example-2-convolution-output-size-calculator"> Interactive example 2: convolution output-size calculator</h2>
+<p>Use the sliders to see how image size, kernel size, padding, and stride determine the output size.</p>
+<div class="ml-interactive">
+<div id="cnn-shape-plot" style="width:100%;height:420px;">
+
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;align-items:center;">
+<p><label>Input size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span>: <span id="cnn-N-value">28</span> <input id="cnn-N-slider" type="range" min="8" max="64" step="1" value="28"> </label> <label>Kernel size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span></span>: <span id="cnn-F-value">3</span> <input id="cnn-F-slider" type="range" min="1" max="11" step="2" value="3"> </label> <label>Padding <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span></span>: <span id="cnn-P-value">1</span> <input id="cnn-P-slider" type="range" min="0" max="8" step="1" value="1"> </label> <label>Stride <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span></span>: <span id="cnn-S-value">1</span> <input id="cnn-S-slider" type="range" min="1" max="5" step="1" value="1"> </label></p>
+</div>
+<div id="cnn-shape-summary" style="font-weight:600;margin-top:0.75rem;">
+
+</div>
+<script>
+(function(){
+  function update(){
+    if(typeof Plotly === 'undefined') return;
+    const N = Number(document.getElementById('cnn-N-slider').value);
+    const F = Number(document.getElementById('cnn-F-slider').value);
+    const P = Number(document.getElementById('cnn-P-slider').value);
+    const S = Number(document.getElementById('cnn-S-slider').value);
+    document.getElementById('cnn-N-value').textContent = N;
+    document.getElementById('cnn-F-value').textContent = F;
+    document.getElementById('cnn-P-value').textContent = P;
+    document.getElementById('cnn-S-value').textContent = S;
+    const raw = (N + 2*P - F)/S + 1;
+    const out = Math.floor((N + 2*P - F)/S) + 1;
+    const valid = N + 2*P >= F;
+    const traces = [
+      {x:[0,N,N,0,0], y:[0,0,N,N,0], mode:'lines', fill:'toself', name:'Original input'},
+      {x:[-P,N+P,N+P,-P,-P], y:[-P,-P,N+P,N+P,-P], mode:'lines', name:'Padded input'},
+      {x:[0,F,F,0,0], y:[0,0,F,F,0], mode:'lines', fill:'toself', name:'One kernel window'}
+    ];
+    const layout = {
+      title:'Input, padding, and first kernel window',
+      xaxis:{title:'column', range:[-P-2,N+P+2], scaleanchor:'y'},
+      yaxis:{title:'row', range:[-P-2,N+P+2]},
+      margin:{t:50,l:50,r:20,b:50}
+    };
+    Plotly.react('cnn-shape-plot', traces, layout, {responsive:true});
+    document.getElementById('cnn-shape-summary').textContent = valid ?
+      `Output size = floor((${N}+2·${P}-${F})/${S})+1 = ${out}. Raw value before floor: ${raw.toFixed(2)}.` :
+      `Invalid shape: the padded input size ${N+2*P} is smaller than the kernel size ${F}.`;
+  }
+  ['cnn-N-slider','cnn-F-slider','cnn-P-slider','cnn-S-slider'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+})();
+</script>
+</div>
+<p>A common convention is <strong>same padding</strong> with stride <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>, where padding is chosen so that output height and width match the input height and width. For an odd kernel size <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span></span>, this is achieved by</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+P=\frac{F-1}{2}.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></span></p>
+<p>For example, a <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span> kernel with <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span> and <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span> preserves spatial size.</p>
+</main></body></html>

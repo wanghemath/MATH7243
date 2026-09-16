@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: impurity curves</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch22-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-impurity-curves" id="interactive-example-2-impurity-curves"> Interactive example 2: impurity curves</h2>
+<p>For binary classification, move the class proportion <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p=P(Y=1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span></span>. Gini impurity, entropy, and misclassification error all equal zero at pure nodes, but they penalize mixed nodes differently.</p>
+<div class="ml-interactive" id="tree-impurity-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: classification impurity</h3>
+    <p>Change the class-1 proportion and compare Gini impurity, entropy, and misclassification error.</p>
+  </div>
+  <div class="controls">
+    <label for="impurity-p-slider">p = P(Y = 1): <span id="impurity-p-value">0.50</span></label>
+    <input id="impurity-p-slider" type="range" min="0.01" max="0.99" step="0.01" value="0.50">
+  </div>
+  <div id="tree-impurity-plot" style="width:100%;height:500px;"></div>
+</div>
+
+<script>
+(function(){
+  const grid = [];
+  for(let i=1;i<100;i++) grid.push(i/100);
+  function gini(p){ return 2*p*(1-p); }
+  function entropy(p){ return -(p*Math.log(p)+(1-p)*Math.log(1-p)); }
+  function mis(p){ return Math.min(p,1-p); }
+  function draw(){
+    const p = parseFloat(document.getElementById('impurity-p-slider').value);
+    document.getElementById('impurity-p-value').innerText = p.toFixed(2);
+    const traces = [
+      {x:grid, y:grid.map(gini), mode:'lines', type:'scatter', name:'Gini'},
+      {x:grid, y:grid.map(entropy), mode:'lines', type:'scatter', name:'Entropy'},
+      {x:grid, y:grid.map(mis), mode:'lines', type:'scatter', name:'Misclassification'},
+      {x:[p,p,p], y:[gini(p),entropy(p),mis(p)], mode:'markers', type:'scatter', name:'current p', marker:{size:11}}
+    ];
+    Plotly.react('tree-impurity-plot', traces, {
+      margin:{l:55,r:20,t:20,b:50},
+      xaxis:{title:'p = P(Y = 1)', range:[0,1]},
+      yaxis:{title:'impurity'},
+      legend:{orientation:'h'},
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('impurity-p-slider').addEventListener('input', draw);
+  if(window.Plotly) draw();
+})();
+</script>
+</main></body></html>

@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: EM iterations in two dimensions</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch26-3"><main class="book-reader">
+<h3 class="anchored" data-anchor-id="interactive-example-3-em-iterations-in-two-dimensions"> Interactive example 3: EM iterations in two dimensions</h3>
+<p>This module runs a small Gaussian-mixture EM calculation in JavaScript and lets students inspect the iterations. The colors represent soft-cluster responsibilities, and the large <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span> symbols show the current component means.</p>
+<div id="ch26-em-demo" class="ml-interactive" style="width:100%;max-width:900px;min-height:590px;">
+<label for="ch26-em-iteration"><strong>EM iteration:</strong></label> <input id="ch26-em-iteration" type="range" min="0" max="16" step="1" value="0" style="width:60%;"> <span id="ch26-em-iteration-value">0</span>
+<div id="ch26-em-plot" style="width:100%;height:520px;">
+
+</div>
+</div>
+<script>
+(function(){
+  const container = document.getElementById('ch26-em-demo');
+  const div = document.getElementById('ch26-em-plot');
+  const slider = document.getElementById('ch26-em-iteration');
+  const value = document.getElementById('ch26-em-iteration-value');
+  if (!container || !div || !slider) return;
+  if (typeof Plotly === 'undefined') {
+    container.innerHTML = '<p><strong>Interactive module unavailable:</strong> Plotly.js was not found. Check the global Plotly header include.</p>';
+    return;
+  }
+
+  function rng(seed){
+    let s = seed >>> 0;
+    return function(){
+      s = (1664525*s + 1013904223) >>> 0;
+      return s/4294967296;
+    };
+  }
+  const rand = rng(2607243);
+  function normal(){
+    let u = Math.max(rand(),1e-12), v = Math.max(rand(),1e-12);
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  const X = [];
+  for (let i=0;i<70;i++) X.push([-2.0 + 0.65*normal(), -0.6 + 0.30*normal() + 0.20*normal()]);
+  for (let i=0;i<80;i++) X.push([ 1.5 + 0.55*normal(),  0.9 + 0.75*normal()]);
+  const K = 2;
+  let pi = [0.5, 0.5];
+  let mu = [[-3, 1.6], [2.8, -1.5]];
+  let sigma = [[[1.3,0],[0,1.3]], [[1.3,0],[0,1.3]]];
+  const history = [];
+
+  function det2(S){return S[0][0]*S[1][1]-S[0][1]*S[1][0];}
+  function inv2(S){
+    const d = det2(S);
+    return [[S[1][1]/d, -S[0][1]/d],[-S[1][0]/d, S[0][0]/d]];
+  }
+  function pdf2(x, m, S){
+    const inv = inv2(S), dx0=x[0]-m[0], dx1=x[1]-m[1];
+    const q = dx0*(inv[0][0]*dx0 + inv[0][1]*dx1) + dx1*(inv[1][0]*dx0 + inv[1][1]*dx1);
+    return Math.exp(-0.5*q)/(2*Math.PI*Math.sqrt(Math.max(det2(S),1e-12)));
+  }
+  function eStep(){
+    const gamma = [];
+    let ll = 0;
+    for (let i=0;i<X.length;i++){
+      const vals = [];
+      let denom = 0;
+      for (let k=0;k<K;k++){
+        const v = pi[k]*pdf2(X[i], mu[k], sigma[k]);
+        vals.push(v); denom += v;
+      }
+      gamma.push(vals.map(v => v/denom));
+      ll += Math.log(Math.max(denom,1e-300));
+    }
+    return {gamma, ll};
+  }
+  function mStep(gamma){
+    for (let k=0;k<K;k++){
+      let Nk = 0, m0 = 0, m1 = 0;
+      for (let i=0;i<X.length;i++){
+        Nk += gamma[i][k];
+        m0 += gamma[i][k]*X[i][0];
+        m1 += gamma[i][k]*X[i][1];
+      }
+      pi[k] = Nk/X.length;
+      mu[k] = [m0/Nk, m1/Nk];
+      let s00=0, s01=0, s11=0;
+      for (let i=0;i<X.length;i++){
+        const dx0 = X[i][0]-mu[k][0], dx1 = X[i][1]-mu[k][1];
+        s00 += gamma[i][k]*dx0*dx0;
+        s01 += gamma[i][k]*dx0*dx1;
+        s11 += gamma[i][k]*dx1*dx1;
+      }
+      sigma[k] = [[s00/Nk + 0.02, s01/Nk], [s01/Nk, s11/Nk + 0.02]];
+    }
+  }
+
+  for (let iter=0;iter<=16;iter++){
+    const out = eStep();
+    history.push({iter, ll:out.ll, gamma:out.gamma.map(row=>row.slice()), mu:mu.map(row=>row.slice())});
+    mStep(out.gamma);
+  }
+
+  function draw(){
+    const t = Number(slider.value);
+    value.textContent = String(t);
+    const state = history[t];
+    const xs = X.map(v=>v[0]);
+    const ys = X.map(v=>v[1]);
+    const color = state.gamma.map(r => r[0]);
+    const traces = [
+      {x:xs, y:ys, mode:'markers', type:'scatter', name:'data colored by gamma_i1', marker:{size:8, color:color, cmin:0, cmax:1, colorbar:{title:'gamma_i1'}, opacity:0.82}},
+      {x:state.mu.map(m=>m[0]), y:state.mu.map(m=>m[1]), mode:'markers+text', type:'scatter', name:'component means', text:['mu1','mu2'], textposition:'top center', marker:{size:18, symbol:'x', line:{width:4}}}
+    ];
+    Plotly.react(div, traces, {
+      title:'EM iteration '+t+'; log-likelihood = '+state.ll.toFixed(2),
+      xaxis:{title:'feature 1'},
+      yaxis:{title:'feature 2', scaleanchor:'x'},
+      margin:{t:70,l:55,r:20,b:50}
+    }, {responsive:true, displayModeBar:false});
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

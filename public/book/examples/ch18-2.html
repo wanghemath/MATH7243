@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: gradient products through time</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch18-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-gradient-products-through-time" id="interactive-example-2-gradient-products-through-time"> Interactive example 2: gradient products through time</h2>
+<p>This interactive example plots the simplified gradient scale</p>
+<p><span class="math display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>ρ</mi><mi>k</mi></msup><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">
+\rho^k,
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ρ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mpunct">,</span></span></span></span></span></span></p>
+<p>where <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> is the number of time steps between cause and effect and <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\rho</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span></span></span></span></span> represents a typical recurrent Jacobian scale. When <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho&lt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>, the signal decays. When <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho&gt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>, it explodes.</p>
+<div class="ml-interactive">
+<div id="rnn-gradient-flow-demo" style="width:100%;max-width:900px;height:460px;">
+
+</div>
+<div style="max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem;">
+<p><label>Jacobian scale rho: <span id="rho-val">0.90</span><br> <input id="rho-slider" type="range" min="0.50" max="1.50" step="0.01" value="0.90" style="width:100%;"> </label> <label>Time horizon T: <span id="T-val">40</span><br> <input id="T-slider" type="range" min="5" max="100" step="1" value="40" style="width:100%;"> </label></p>
+</div>
+<script>
+(function(){
+  function draw(){
+    const rho=parseFloat(document.getElementById('rho-slider').value);
+    const T=parseInt(document.getElementById('T-slider').value);
+    document.getElementById('rho-val').textContent=rho.toFixed(2);
+    document.getElementById('T-val').textContent=T.toString();
+    const k=[], scale=[];
+    for(let i=0;i<=T;i++){
+      k.push(i);
+      scale.push(Math.pow(rho,i));
+    }
+    const trace={x:k,y:scale,mode:'lines+markers',name:'rho^k'};
+    const layout={
+      title:'Simplified RNN gradient scale through time',
+      xaxis:{title:'number of time steps k'},
+      yaxis:{title:'gradient scale rho^k',type:'log',autorange:true},
+      margin:{l:65,r:20,t:55,b:50}
+    };
+    Plotly.react('rnn-gradient-flow-demo',[trace],layout,{responsive:true});
+  }
+  document.getElementById('rho-slider').addEventListener('input',draw);
+  document.getElementById('T-slider').addEventListener('input',draw);
+  draw();
+})();
+</script>
+</div>
+</main></body></html>

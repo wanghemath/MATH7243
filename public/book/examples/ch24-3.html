@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 3: image-style compression</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch24-3"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-3-image-style-compression" id="interactive-example-3-image-style-compression"> Interactive example 3: image-style compression</h2>
+<p>This demo treats a small grayscale image as a matrix and uses low-rank SVD approximations. This is not exactly feature-space PCA on rows of a data table, but it uses the same singular-value idea.</p>
+<div class="ml-interactive" id="ch24-image-compression-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: low-rank image compression</h3>
+    <p>Keep more singular values and watch the matrix image become more detailed.</p>
+  </div>
+  <div class="controls">
+    <label for="ch24-rank-slider">Rank k: <span id="ch24-rank-value">4</span></label>
+    <input id="ch24-rank-slider" type="range" min="1" max="20" step="1" value="4">
+    <span id="ch24-rank-info" style="margin-left:1rem;font-weight:600;"></span>
+  </div>
+  <div id="ch24-image-compression-plot" style="width:100%;height:480px;"></div>
+</div>
+
+<script>
+(function(){
+  const n = 40;
+  const img = [];
+  for(let i=0;i<n;i++){
+    const row = [];
+    for(let j=0;j<n;j++){
+      const x = (j-20)/20;
+      const y = (i-20)/20;
+      const blob1 = Math.exp(-8*((x+0.35)*(x+0.35)+(y+0.25)*(y+0.25)));
+      const blob2 = 0.85*Math.exp(-12*((x-0.32)*(x-0.32)+(y-0.25)*(y-0.25)));
+      const ridge = 0.35*Math.exp(-30*(y-0.45*x)*(y-0.45*x));
+      const wave = 0.10*Math.sin(12*x+5*y);
+      row.push(blob1 + blob2 + ridge + wave);
+    }
+    img.push(row);
+  }
+
+  function matVecMul(A,v){ return A.map(row => row.reduce((s,a,k)=>s+a*v[k],0)); }
+  function norm(v){ return Math.sqrt(v.reduce((s,a)=>s+a*a,0)); }
+  function outer(u,v,s){ return u.map(ui => v.map(vj => s*ui*vj)); }
+  function subtract(A,B){ return A.map((row,i)=>row.map((a,j)=>a-B[i][j])); }
+  function add(A,B){ return A.map((row,i)=>row.map((a,j)=>a+B[i][j])); }
+  function transpose(A){ return A[0].map((_,j)=>A.map(row=>row[j])); }
+
+  // Simple power-iteration deflation for demo only.
+  let R = img.map(row=>row.slice());
+  const parts = [];
+  for(let c=0;c<20;c++){
+    let v = Array.from({length:n}, (_,j)=>Math.sin((j+1)*(c+1))+0.1*Math.cos(3*j+c));
+    let nv = norm(v); v = v.map(x=>x/nv);
+    for(let it=0;it<35;it++){
+      const Rt = transpose(R);
+      let u = matVecMul(R, v);
+      let nu = norm(u); if(nu===0) break; u = u.map(x=>x/nu);
+      v = matVecMul(Rt, u);
+      nv = norm(v); if(nv===0) break; v = v.map(x=>x/nv);
+    }
+    let u = matVecMul(R, v);
+    const sigma = norm(u);
+    if(sigma < 1e-8) break;
+    u = u.map(x=>x/sigma);
+    parts.push({u:u, v:v, sigma:sigma});
+    R = subtract(R, outer(u,v,sigma));
+  }
+
+  function reconstruct(k){
+    let A = Array.from({length:n}, () => Array.from({length:n}, () => 0));
+    for(let c=0;c<k;c++){
+      A = add(A, outer(parts[c].u, parts[c].v, parts[c].sigma));
+    }
+    return A;
+  }
+
+  const totalEnergy = parts.reduce((s,p)=>s+p.sigma*p.sigma,0);
+  function draw(){
+    const k = parseInt(document.getElementById('ch24-rank-slider').value);
+    document.getElementById('ch24-rank-value').innerText = k;
+    const kept = parts.slice(0,k).reduce((s,p)=>s+p.sigma*p.sigma,0)/totalEnergy;
+    document.getElementById('ch24-rank-info').innerText = 'approx. kept energy = ' + (100*kept).toFixed(1) + '%';
+    const approx = reconstruct(k);
+    const original = {z:img, type:'heatmap', showscale:false, name:'original', xaxis:'x', yaxis:'y'};
+    const recon = {z:approx, type:'heatmap', showscale:false, name:'rank k', xaxis:'x2', yaxis:'y2'};
+    Plotly.react('ch24-image-compression-plot', [original,recon], {
+      margin:{l:30,r:20,t:35,b:30},
+      grid:{rows:1, columns:2, pattern:'independent'},
+      xaxis:{visible:false}, yaxis:{visible:false, scaleanchor:'x'},
+      xaxis2:{visible:false}, yaxis2:{visible:false, scaleanchor:'x2'},
+      annotations:[
+        {text:'original matrix', x:0.22, y:1.08, xref:'paper', yref:'paper', showarrow:false},
+        {text:'rank-' + k + ' approximation', x:0.78, y:1.08, xref:'paper', yref:'paper', showarrow:false}
+      ],
+      paper_bgcolor:'rgba(0,0,0,0)',
+      plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('ch24-rank-slider').addEventListener('input', draw);
+  draw();
+})();
+</script>
+</main></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive example 2: hinge loss</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/reader.css"><link rel="stylesheet" href="../embed.css"><script src="../assets/plotly.min.js"></script><script defer src="../assets/book-interactives.js"></script><script defer src="../bridge.js"></script></head><body data-example="ch23-2"><main class="book-reader">
+<h2 class="anchored" data-anchor-id="interactive-example-2-hinge-loss" id="interactive-example-2-hinge-loss"> Interactive example 2: hinge loss</h2>
+<p>The slider controls the margin score <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>y</mi><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m=yf(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span>. The hinge loss is zero only when the margin score is at least <span class="math inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>.</p>
+<div class="ml-interactive" id="svm-hinge-loss-demo">
+  <div class="interactive-header">
+    <h3 class="anchored">Interactive: hinge loss</h3>
+    <p>Move the margin score and compare correct classification with sufficient margin.</p>
+  </div>
+  <div class="controls">
+    <label for="svm-margin-score-slider">Margin score m = y f(x): <span id="svm-margin-score-value">0.00</span></label>
+    <input id="svm-margin-score-slider" type="range" min="-2" max="3" step="0.01" value="0">
+    <span id="svm-hinge-value" style="margin-left:1rem;font-weight:600;"></span>
+  </div>
+  <div id="svm-hinge-loss-plot" style="width:100%;height:460px;"></div>
+</div>
+
+<script>
+(function(){
+  function draw(){
+    const m = parseFloat(document.getElementById('svm-margin-score-slider').value);
+    const loss = Math.max(0,1-m);
+    document.getElementById('svm-margin-score-value').innerText = m.toFixed(2);
+    document.getElementById('svm-hinge-value').innerText = 'hinge loss = ' + loss.toFixed(2);
+    const xs = [];
+    const ys = [];
+    for(let t=-2;t<=3.001;t+=0.02){ xs.push(t); ys.push(Math.max(0,1-t)); }
+    const curve = {x:xs, y:ys, mode:'lines', type:'scatter', name:'max(0, 1 - m)', line:{width:4}};
+    const pt = {x:[m], y:[loss], mode:'markers', type:'scatter', name:'current point', marker:{size:15}};
+    const threshold = {x:[1,1], y:[0,3.2], mode:'lines', type:'scatter', name:'margin threshold m=1', line:{dash:'dash', width:2}};
+    Plotly.react('svm-hinge-loss-plot', [curve,pt,threshold], {
+      margin:{l:55,r:20,t:20,b:50},
+      xaxis:{title:'margin score m = y f(x)', range:[-2,3]},
+      yaxis:{title:'hinge loss', range:[-0.05,3.2]},
+      legend:{orientation:'h'},
+      annotations:[
+        {x:-0.7,y:2.2,text:'misclassified or inside margin', showarrow:false},
+        {x:2.1,y:0.25,text:'zero loss: correct with margin', showarrow:false}
+      ],
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)'
+    }, {responsive:true});
+  }
+  document.getElementById('svm-margin-score-slider').addEventListener('input', draw);
+  if(window.Plotly) draw();
+})();
+</script>
+</main></body></html>
